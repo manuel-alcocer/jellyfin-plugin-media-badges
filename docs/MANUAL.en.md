@@ -99,9 +99,11 @@ Every badge has:
 | Field | Meaning |
 |---|---|
 | **Enabled** | Disabled badges are not shown and their tags are removed (unless the source is *Jellyfin tag*). |
+| **Show badge** | Draw the badge on covers and on the item page. Untick it to keep the badge only as a filter button (and a tag). |
+| **Filter button** | Offer a filter button for the badge in the library views. |
 | **Label** | Text shown on the badge and on the filter button. |
 | **Colour** | Background colour. The preview next to the source shows how it looks. |
-| **Source** | *Folder*, *Audio file tag*, *Jellyfin tag* or *Technical information* (see below). |
+| **Source** | *Folder*, *Audio file tag*, *Jellyfin tag*, *Technical information* or *Date added* (see below). |
 | **Applies to** | Item kinds that can get the badge: albums, movies, series, seasons, episodes, music videos, videos, photos, photo albums. |
 | **Jellyfin tag to write** | Tag stored on the items. Empty = the label. Useful if you want a short label (e.g. `LP`) but a descriptive tag (e.g. `Vinyl`), or the same tag on two badges. |
 
@@ -142,6 +144,16 @@ moved.
 - **Every track / episode** — only for albums, series and seasons. Unticked, one episode or track is
   enough (a series is "4K" if any episode is); ticked, all of them must match.
 
+### Source: Date added
+
+Items added to Jellyfin in the last **days** get the badge — for example a green **New** badge on the
+films added in the last 30 days. Albums, series and seasons are also new when a track or episode was
+added in those days. Jellyfin's *date added* is used (the file date or the scan date, depending on
+*Dashboard → Libraries → Display → Date added behavior*).
+
+Items stop being new as time passes, so the scheduled task **Apply media badges** runs **every day at
+04:00** by default to remove the badge from them.
+
 ### Source: Jellyfin tag
 
 The badge is shown on the items that already have that tag — for example tags you set by hand in
@@ -169,8 +181,8 @@ The tags of *Folder*, *Audio file tag* and *Technical information* badges are up
 - about 10 seconds after an item is **added or updated** (for example when you refresh a single film),
   including its album, season and series,
 - when you click **Save and apply**,
-- when you run the scheduled task **Apply media badges** (*Dashboard → Scheduled tasks*, category
-  *Media Badges*). It has no trigger by default; add one if you want.
+- every day at 04:00, with the scheduled task **Apply media badges** (*Dashboard → Scheduled tasks*,
+  category *Media Badges*); you can change the time or run it by hand there.
 
 The web client reloads the badge list every minute.
 
@@ -196,6 +208,8 @@ The web client reloads the badge list every minute.
 | Atmos | Movies | Technical information | Audio format contains `Atmos` (exact value unticked) |
 | Hi-Res | Albums | Jellyfin tag | tag `Hi-Res` set by hand |
 | Holidays | Photos, photo albums | Folder | `/media/photos/2024 Holidays` |
+| New | Movies | Date added | last 30 days |
+| 1080p | Movies | Technical information | Resolution = `1080p`, *Show badge* unticked (filter button only) |
 
 ## Merging libraries
 

@@ -128,7 +128,9 @@
     }
 
     function badgesOf(id) {
-        return rulesOf(data.Items[normalizeId(id)]);
+        return rulesOf(data.Items[normalizeId(id)]).filter(function (rule) {
+            return rule.ShowBadge !== false;
+        });
     }
 
     function badgeElement(rule) {
@@ -268,7 +270,13 @@
             return;
         }
 
-        var rules = rulesOf(ruleIds);
+        var rules = rulesOf(ruleIds).filter(function (rule) {
+            return rule.ShowFilter !== false;
+        });
+        if (!rules.length) {
+            removeFilterBars();
+            return;
+        }
         var tags = currentTags(view, libraryId);
         var active = tags.length === 1 ? tags[0].toLowerCase() : (tags.length ? null : '');
         var key = view + '|' + libraryId + '|' + active + '|' + rules.map(function (r) { return r.Id + r.Label + r.Color; }).join(',');

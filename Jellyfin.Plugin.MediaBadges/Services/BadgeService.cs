@@ -194,7 +194,10 @@ public class BadgeService
             ShowOnDetails = config.ShowOnDetails,
             ShowFilterBar = config.ShowFilterBar,
             BadgePosition = config.BadgePosition,
-            Rules = rules.Select(r => new BadgeRuleInfo { Id = r.Id, Label = r.Label, Color = r.Color, Tag = r.EffectiveTag }).ToList(),
+            Rules = rules.Select(r => new BadgeRuleInfo
+            {
+                Id = r.Id, Label = r.Label, Color = r.Color, Tag = r.EffectiveTag, ShowBadge = r.ShowBadge, ShowFilter = r.ShowFilter
+            }).ToList(),
             Items = items,
             Libraries = libraries.ToDictionary(
                 p => p.Key,
@@ -269,6 +272,7 @@ public class BadgeService
             BadgeSource.Folder => !string.IsNullOrWhiteSpace(rule.FolderPath),
             BadgeSource.FileTag => !string.IsNullOrWhiteSpace(rule.FileTagName) && !string.IsNullOrWhiteSpace(rule.FileTagValue),
             BadgeSource.MediaInfo => !string.IsNullOrWhiteSpace(rule.MediaValue),
+            BadgeSource.DateAdded => rule.Days > 0,
             _ => true
         };
     }
@@ -281,6 +285,7 @@ public class BadgeService
             BadgeSource.FileTag => FirstTrackPath(item) is { } path
                 && _tagReader.Read(path, rule.FileTagName.Trim()).Any(v => ValueMatches(v, rule.FileTagValue, rule.ExactMatch)),
             BadgeSource.MediaInfo => MatchesMediaInfo(rule, item),
+            BadgeSource.DateAdded => MatchesDateAdded(rule, item),
             _ => false
         };
     }
@@ -303,6 +308,19 @@ public class BadgeService
         }
 
         return rule.MatchAllChildren ? leaves.All(Leaf) : leaves.Any(Leaf);
+    }
+
+    private static bool MatchesDateAdded(BadgeRule rule, BaseItem item)
+    {
+        var since = DateTime.UtcNow.AddDays(-rule.Days);
+        if (item.DateCreated >= since)
+        {
+            return true;
+        }
+
+        // Albums, series and seasons: also new when a track or episode was added recently.
+        return item is Folder folder
+            && folder.GetRecursiveChildren(i => (i is Video || i is AudioItem) && i.DateCreated >= since).Count > 0;
     }
 
     private static bool ValueMatches(string value, string expected, bool exact)
@@ -371,6 +389,10 @@ public class BadgeRuleInfo
     public string Color { get; set; } = string.Empty;
 
     public string Tag { get; set; } = string.Empty;
+
+    public bool ShowBadge { get; set; } = true;
+
+    public bool ShowFilter { get; set; } = true;
 }
 
 public class BadgeData

@@ -103,9 +103,11 @@ Cada distintivo tiene:
 | Campo | Significado |
 |---|---|
 | **Activo** | Los distintivos inactivos no se muestran y sus etiquetas se quitan (salvo si el origen es *Etiqueta de Jellyfin*). |
+| **Mostrar distintivo** | Pinta el distintivo en las portadas y en la página del elemento. Desmárcalo para dejarlo solo como botón de filtro (y etiqueta). |
+| **Botón de filtro** | Ofrece un botón de filtro para el distintivo en las vistas de las bibliotecas. |
 | **Texto** | Lo que se ve en el distintivo y en el botón de filtro. |
 | **Color** | Color de fondo. La vista previa junto al origen muestra cómo queda. |
-| **Origen** | *Carpeta*, *Etiqueta del fichero de audio*, *Etiqueta de Jellyfin* o *Información técnica* (ver abajo). |
+| **Origen** | *Carpeta*, *Etiqueta del fichero de audio*, *Etiqueta de Jellyfin*, *Información técnica* o *Fecha de alta* (ver abajo). |
 | **Se aplica a** | Tipos de elemento que pueden llevar el distintivo: álbumes, películas, series, temporadas, episodios, vídeos musicales, vídeos, fotos y álbumes de fotos. |
 | **Etiqueta de Jellyfin que se escribe** | Etiqueta que se guarda en los elementos. Vacía = el texto. Útil si quieres un texto corto (p. ej. `LP`) pero una etiqueta descriptiva (p. ej. `Vinilo`), o la misma etiqueta en dos distintivos. |
 
@@ -149,6 +151,17 @@ mover nada.
 - **Todas las pistas / episodios**: solo para álbumes, series y temporadas. Sin marcar, basta con un
   episodio o pista (una serie es "4K" si lo es algún episodio); marcado, deben cumplirlo todos.
 
+### Origen: Fecha de alta
+
+Los elementos añadidos a Jellyfin en los últimos **días** llevan el distintivo; por ejemplo, un
+distintivo verde **Nuevo** en las películas añadidas en los últimos 30 días. Los álbumes, series y
+temporadas también son nuevos si se les añadió una pista o episodio en esos días. Se usa la *fecha de
+alta* de Jellyfin (la fecha del fichero o la del escaneo, según *Panel de control → Bibliotecas →
+Visualización → Comportamiento de la fecha de adición*).
+
+Los elementos dejan de ser nuevos con el tiempo, así que la tarea programada **Aplicar distintivos**
+se ejecuta **todos los días a las 04:00** por defecto para quitarles el distintivo.
+
 ### Origen: Etiqueta de Jellyfin
 
 El distintivo se muestra en los elementos que ya tienen esa etiqueta, por ejemplo etiquetas que has
@@ -180,8 +193,8 @@ técnica* se actualizan:
 - unos 10 segundos después de que se **añada o actualice** un elemento (por ejemplo al refrescar una
   película), incluidos su álbum, temporada y serie,
 - al pulsar **Guardar y aplicar**,
-- al ejecutar la tarea programada **Aplicar distintivos** (*Panel de control → Tareas programadas*,
-  categoría *Media Badges*). No tiene ningún disparador por defecto; añade uno si quieres.
+- todos los días a las 04:00, con la tarea programada **Aplicar distintivos** (*Panel de control →
+  Tareas programadas*, categoría *Media Badges*); ahí puedes cambiar la hora o lanzarla a mano.
 
 El cliente web vuelve a cargar la lista de distintivos cada minuto.
 
@@ -207,6 +220,8 @@ El cliente web vuelve a cargar la lista de distintivos cada minuto.
 | Atmos | Películas | Información técnica | Formato de audio contiene `Atmos` (valor exacto sin marcar) |
 | Hi-Res | Álbumes | Etiqueta de Jellyfin | etiqueta `Hi-Res` puesta a mano |
 | Vacaciones | Fotos, álbumes de fotos | Carpeta | `/media/fotos/Vacaciones 2024` |
+| Nuevo | Películas | Fecha de alta | últimos 30 días |
+| 1080p | Películas | Información técnica | Resolución = `1080p`, *Mostrar distintivo* sin marcar (solo botón de filtro) |
 
 ## Unir bibliotecas
 

@@ -46,5 +46,9 @@ public class ApplyBadgesScheduledTask : IScheduledTask
     public Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
         => _badges.ApplyAsync(progress, cancellationToken);
 
-    public IEnumerable<TaskTriggerInfo> GetDefaultTriggers() => [];
+    /// <summary>Daily, so "date added" badges disappear when items stop being new.</summary>
+    public IEnumerable<TaskTriggerInfo> GetDefaultTriggers() =>
+    [
+        new TaskTriggerInfo { Type = TaskTriggerInfoType.DailyTrigger, TimeOfDayTicks = TimeSpan.FromHours(4).Ticks }
+    ];
 }

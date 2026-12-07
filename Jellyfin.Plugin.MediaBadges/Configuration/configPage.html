@@ -87,7 +87,7 @@
             var config = null;
             var ITEM_TYPES = ['MusicAlbum', 'Movie', 'Series', 'Season', 'Episode', 'MusicVideo', 'Video', 'Photo', 'PhotoAlbum'];
             var CONTAINER_TYPES = ['MusicAlbum', 'Series', 'Season'];
-            var SOURCES = ['Folder', 'FileTag', 'JellyfinTag', 'MediaInfo'];
+            var SOURCES = ['Folder', 'FileTag', 'JellyfinTag', 'MediaInfo', 'DateAdded'];
             var PROPERTIES = ['Resolution', 'VideoRange', 'VideoCodec', 'AudioFormat', 'Container'];
 
             var TEXT = {
@@ -96,10 +96,11 @@
                     rulesTitle: 'Badges',
                     rulesHelp: 'Each badge is stored as a Jellyfin tag on the items. Badges from a folder, an audio file tag or the technical information are added (and removed) by the plugin after every library scan and whenever an item changes; "Jellyfin tag" badges use tags you already set.',
                     addRule: 'Add badge',
-                    enabled: 'Enabled', label: 'Label', color: 'Colour', source: 'Source', appliesTo: 'Applies to:',
+                    enabled: 'Enabled', showBadge: 'Show badge', showFilter: 'Filter button', label: 'Label', color: 'Colour', source: 'Source', appliesTo: 'Applies to:',
                     MusicAlbum: 'Albums', Movie: 'Movies', Series: 'Series', Season: 'Seasons', Episode: 'Episodes',
                     MusicVideo: 'Music videos', Video: 'Videos', Photo: 'Photos', PhotoAlbum: 'Photo albums',
-                    srcFolder: 'Folder', srcFileTag: 'Audio file tag', srcJellyfinTag: 'Jellyfin tag', srcMediaInfo: 'Technical information',
+                    srcFolder: 'Folder', srcFileTag: 'Audio file tag', srcJellyfinTag: 'Jellyfin tag', srcMediaInfo: 'Technical information', srcDateAdded: 'Date added',
+                    days: 'Added in the last (days)', daysNote: 'Albums, series and seasons are also new when a track or episode was added in those days.',
                     folder: 'Items below this folder', fileTagName: 'Tag name', fileTagValue: 'Value', fileTagNote: 'Music albums only.',
                     property: 'Property', mediaValue: 'Value',
                     Resolution: 'Resolution', VideoRange: 'Dynamic range (HDR)', VideoCodec: 'Video codec', AudioFormat: 'Audio format', Container: 'Container',
@@ -119,10 +120,11 @@
                     rulesTitle: 'Distintivos',
                     rulesHelp: 'Cada distintivo se guarda como una etiqueta de Jellyfin en los elementos. Los que salen de una carpeta, de una etiqueta del fichero de audio o de la información técnica los añade (y quita) el plugin después de cada escaneo y cada vez que cambia un elemento; los de tipo "Etiqueta de Jellyfin" usan etiquetas que ya hayas puesto tú.',
                     addRule: 'Añadir distintivo',
-                    enabled: 'Activo', label: 'Texto', color: 'Color', source: 'Origen', appliesTo: 'Se aplica a:',
+                    enabled: 'Activo', showBadge: 'Mostrar distintivo', showFilter: 'Botón de filtro', label: 'Texto', color: 'Color', source: 'Origen', appliesTo: 'Se aplica a:',
                     MusicAlbum: 'Álbumes', Movie: 'Películas', Series: 'Series', Season: 'Temporadas', Episode: 'Episodios',
                     MusicVideo: 'Vídeos musicales', Video: 'Vídeos', Photo: 'Fotos', PhotoAlbum: 'Álbumes de fotos',
-                    srcFolder: 'Carpeta', srcFileTag: 'Etiqueta del fichero de audio', srcJellyfinTag: 'Etiqueta de Jellyfin', srcMediaInfo: 'Información técnica',
+                    srcFolder: 'Carpeta', srcFileTag: 'Etiqueta del fichero de audio', srcJellyfinTag: 'Etiqueta de Jellyfin', srcMediaInfo: 'Información técnica', srcDateAdded: 'Fecha de alta',
+                    days: 'Añadidos en los últimos (días)', daysNote: 'Los álbumes, series y temporadas también son nuevos si se les añadió una pista o episodio en esos días.',
                     folder: 'Elementos dentro de esta carpeta', fileTagName: 'Nombre de la etiqueta', fileTagValue: 'Valor', fileTagNote: 'Solo álbumes de música.',
                     property: 'Propiedad', mediaValue: 'Valor',
                     Resolution: 'Resolución', VideoRange: 'Rango dinámico (HDR)', VideoCodec: 'Códec de vídeo', AudioFormat: 'Formato de audio', Container: 'Contenedor',
@@ -163,9 +165,9 @@
             function newRule() {
                 return {
                     Id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())).replace(/-/g, ''),
-                    Enabled: true, Label: '', Color: '#00a4dc', ItemTypes: ['MusicAlbum'], Source: 'Folder', FolderPath: '',
+                    Enabled: true, ShowBadge: true, ShowFilter: true, Label: '', Color: '#00a4dc', ItemTypes: ['MusicAlbum'], Source: 'Folder', FolderPath: '',
                     FileTagName: 'MEDIA', FileTagValue: '', MediaProperty: 'Resolution', MediaValue: '',
-                    ExactMatch: true, MatchAllChildren: false, JellyfinTag: ''
+                    ExactMatch: true, MatchAllChildren: false, Days: 30, JellyfinTag: ''
                 };
             }
 
@@ -188,6 +190,8 @@
                     '<div class="mb-rule">' +
                     '<div class="mb-grid">' +
                     '<label class="mb-check"><input type="checkbox" data-k="Enabled"><span data-t="enabled"></span></label>' +
+                    '<label class="mb-check"><input type="checkbox" data-k="ShowBadge"><span data-t="showBadge"></span></label>' +
+                    '<label class="mb-check"><input type="checkbox" data-k="ShowFilter"><span data-t="showFilter"></span></label>' +
                     '<label class="mb-field"><span data-t="label"></span><input class="mb-input" data-k="Label" value="' + escapeAttr(rule.Label) + '"></label>' +
                     '<label class="mb-field mb-narrow"><span data-t="color"></span><input type="color" class="mb-input" data-k="Color" value="' + escapeAttr(rule.Color) + '"></label>' +
                     '<label class="mb-field"><span data-t="source"></span><select class="mb-input" data-k="Source">' + options(SOURCES, 'src') + '</select></label>' +
@@ -201,6 +205,8 @@
                     '<label class="mb-field mb-src-FileTag"><span data-t="fileTagValue"></span><input class="mb-input" data-k="FileTagValue" value="' + escapeAttr(rule.FileTagValue) + '"></label>' +
                     '<label class="mb-field mb-src-MediaInfo"><span data-t="property"></span><select class="mb-input" data-k="MediaProperty">' + options(PROPERTIES) + '</select></label>' +
                     '<label class="mb-field mb-src-MediaInfo"><span data-t="mediaValue"></span><input class="mb-input" data-k="MediaValue" value="' + escapeAttr(rule.MediaValue) + '"></label>' +
+                    '<label class="mb-field mb-narrow mb-src-DateAdded"><span data-t="days"></span><input type="number" min="1" class="mb-input" data-k="Days" value="' + escapeAttr(rule.Days || 30) + '"></label>' +
+                    '<span class="mb-note mb-src-DateAdded" data-t="daysNote"></span>' +
                     '<label class="mb-check mb-src-FileTag mb-src-MediaInfo" data-exact><input type="checkbox" data-k="ExactMatch"><span data-t="exact"></span></label>' +
                     '<label class="mb-check mb-src-MediaInfo" data-all><input type="checkbox" data-k="MatchAllChildren"><span data-t="matchAll"></span></label>' +
                     '<label class="mb-field"><span class="mb-tag-title"></span><input class="mb-input" data-k="JellyfinTag" value="' + escapeAttr(rule.JellyfinTag) + '"></label>' +
@@ -209,6 +215,8 @@
                 translate(node);
                 node.querySelector('[data-k=Enabled]').checked = rule.Enabled !== false;
                 node.querySelector('[data-k=ExactMatch]').checked = rule.ExactMatch !== false;
+                node.querySelector('[data-k=ShowBadge]').checked = rule.ShowBadge !== false;
+                node.querySelector('[data-k=ShowFilter]').checked = rule.ShowFilter !== false;
                 node.querySelector('[data-k=MatchAllChildren]').checked = !!rule.MatchAllChildren;
                 node.querySelector('[data-exact]').title = t('exactHelp');
                 node.querySelector('[data-all]').title = t('matchAllHelp');
@@ -251,7 +259,8 @@
                     var rule = Object.assign({}, node._rule);
                     node.querySelectorAll('[data-k]').forEach(function (input) {
                         var k = input.getAttribute('data-k');
-                        rule[k] = input.type === 'checkbox' ? input.checked : input.value.trim();
+                        rule[k] = input.type === 'checkbox' ? input.checked
+                            : input.type === 'number' ? (parseInt(input.value, 10) || 0) : input.value.trim();
                     });
                     rule.ItemTypes = Array.prototype.filter.call(node.querySelectorAll('[data-type]'), function (box) {
                         return box.checked;

@@ -17,7 +17,10 @@ public enum BadgeSource
     JellyfinTag = 2,
 
     /// <summary>Technical information Jellyfin already knows (resolution, HDR, codecs...).</summary>
-    MediaInfo = 3
+    MediaInfo = 3,
+
+    /// <summary>Items added to Jellyfin in the last days.</summary>
+    DateAdded = 4
 }
 
 /// <summary>
@@ -50,6 +53,12 @@ public class BadgeRule
 
     public bool Enabled { get; set; } = true;
 
+    /// <summary>Draw the badge on covers and on the item page (false: only the filter button and the tag).</summary>
+    public bool ShowBadge { get; set; } = true;
+
+    /// <summary>Offer a filter button for the badge in the library views.</summary>
+    public bool ShowFilter { get; set; } = true;
+
     /// <summary>Text shown on the badge.</summary>
     public string Label { get; set; } = string.Empty;
 
@@ -78,6 +87,9 @@ public class BadgeRule
 
     /// <summary>Value the property must have for <see cref="BadgeSource.MediaInfo"/> rules.</summary>
     public string MediaValue { get; set; } = string.Empty;
+
+    /// <summary>Number of days for <see cref="BadgeSource.DateAdded"/> rules.</summary>
+    public int Days { get; set; } = 30;
 
     /// <summary>When false, the file tag / media value only has to contain the expected value.</summary>
     public bool ExactMatch { get; set; } = true;

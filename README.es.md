@@ -27,9 +27,11 @@ los vinilos, o las películas 4K del resto.
     álbumes basta con un episodio o pista, u opcionalmente todos.
   - **Etiqueta del fichero de audio** (álbumes de música): p. ej. `MEDIA=Vinyl` o `MEDIA=CD` como
     las escribe MusicBrainz Picard (Vorbis/FLAC, ID3v2 `TMED`/`TXXX`, MP4, APE).
+  - **Fecha de alta**: los elementos añadidos en los últimos N días (p. ej. un distintivo *Nuevo* para el último mes).
   - **Etiqueta de Jellyfin**: los elementos que ya tienen una etiqueta puesta a mano.
-- El texto, el color y la posición de cada distintivo son configurables, y portadas, página del
-  elemento y botones de filtro se pueden desactivar por separado.
+- El texto, el color y la posición de cada distintivo son configurables. Cada distintivo se puede
+  mostrar en las portadas, ofrecer como botón de filtro, o ambas cosas; portadas, página del elemento
+  y botones de filtro también se pueden desactivar de forma global.
 
 Requiere **Jellyfin 12.x**.
 
