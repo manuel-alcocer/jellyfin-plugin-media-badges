@@ -2,12 +2,17 @@
 
 [🇬🇧 Read in English](README.md)
 
+[![Donar con PayPal](https://img.shields.io/badge/Donar-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2)
+
+Si este plugin te resulta útil, puedes apoyar su desarrollo con una
+[donación por PayPal](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2). ¡Gracias!
+
 **Distintivos** configurables (CD, Vinilo, 4K, HDR, Dolby Vision, Atmos o lo que quieras) en
 álbumes, películas, series, episodios y fotos del cliente web de Jellyfin, y **botones de filtro
 rápido** en las vistas de las bibliotecas. Ten una sola biblioteca y distingue igualmente los CD de
 los vinilos, o las películas 4K del resto.
 
-![Vista de películas con distintivos](docs/images/movies.png)
+![Vista de películas con distintivos](docs/images/es/03-movies.png)
 
 - Un **distintivo** en cada portada (inicio, vistas de biblioteca, listas) y en la página del elemento.
 - **Botones de filtro** (`Todos · 4K · HDR · 1080p`) junto al título de la biblioteca. Usan el filtro
@@ -27,6 +32,11 @@ los vinilos, o las películas 4K del resto.
   elemento y botones de filtro se pueden desactivar por separado.
 
 Requiere **Jellyfin 12.x**.
+
+## Documentación
+
+- 📗 [Manual de usuario (español)](docs/MANUAL.es.md)
+- 📘 [User manual (English)](docs/MANUAL.en.md)
 
 ## Cómo funciona
 
@@ -75,3 +85,14 @@ Una biblioteca de Jellyfin puede tener varias carpetas. Para unir, por ejemplo, 
 *Películas 4k*: edita la biblioteca de películas en *Panel de control → Bibliotecas*, añade la otra
 carpeta y elimina la biblioteca antigua. Un distintivo *4K* (por información técnica o por la carpeta
 antigua) las sigue distinguiendo. Revisa después listas, colecciones y favoritos.
+
+## Traducciones
+
+La interfaz está en **español** e **inglés** y sigue el idioma de visualización de Jellyfin (español
+para `es-*`, inglés en el resto). Los textos de los distintivos por defecto y el nombre de la tarea
+programada siguen el idioma del servidor (*Panel de control → General → Idioma de visualización
+preferido*).
+
+Para añadir un idioma, añade una entrada junto a `en` y `es` en los diccionarios `TEXT` de
+`Jellyfin.Plugin.MediaBadges/Configuration/configPage.html` (página de ajustes) y
+`Jellyfin.Plugin.MediaBadges/Web/mediaBadges.js` (distintivos y botones de filtro).

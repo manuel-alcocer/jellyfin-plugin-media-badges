@@ -2,11 +2,16 @@
 
 [🇪🇸 Leer en español](README.es.md)
 
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2)
+
+If this plugin is useful to you, you can support its development with a
+[donation via PayPal](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2). Thank you!
+
 Configurable **badges** — CD, Vinyl, 4K, HDR, Dolby Vision, Atmos, or anything you want — on
 albums, movies, series, episodes and photos in the Jellyfin web client, plus **quick filter buttons**
 in the library views. Keep one library and still tell CDs from vinyl rips, or 4K films from the rest.
 
-![Movies view with badges](docs/images/movies.png)
+![Movies view with badges](docs/images/en/03-movies.png)
 
 - A **badge** on every cover (home, library views, lists) and on the item page.
 - **Filter buttons** (`All · 4K · HDR · 1080p`) next to the library title. They drive Jellyfin's
@@ -29,7 +34,12 @@ Requires **Jellyfin 12.x**.
 
 | Albums filtered by a badge | Item page |
 |---|---|
-| ![Filtered](docs/images/albums-filtered.png) | ![Item page](docs/images/item-page.png) |
+| ![Filtered](docs/images/en/02-albums-filtered.png) | ![Item page](docs/images/en/06-item-page.png) |
+
+## Documentation
+
+- 📘 [User manual (English)](docs/MANUAL.en.md)
+- 📗 [Manual de usuario (español)](docs/MANUAL.es.md)
 
 ## How it works
 
@@ -68,7 +78,7 @@ After restarting, **reload the web client** (Ctrl+F5) once so it loads the scrip
 
 *Dashboard → Media Badges* (its own entry in the dashboard side menu).
 
-![Settings](docs/images/settings.png)
+![Settings](docs/images/en/08-settings.png)
 
 On first start four badges are created: **CD** and **Vinyl** for albums (the `MEDIA` tag of the
 audio files contains `CD` / `Vinyl`, so `SHM-CD` or `12" Vinyl` also match), and **4K** and **HDR**
@@ -81,6 +91,16 @@ A Jellyfin library can have several folders. To join, for example, *Movies* and 
 the movie library in *Dashboard → Libraries*, add the other folder and remove the old library. A
 *4K* badge (technical information, or the old folder) keeps them apart. Check playlists, collections
 and favourites afterwards.
+
+## Translations
+
+The interface is available in **English** and **Spanish** and follows the Jellyfin display language
+(Spanish for `es-*`, English otherwise). The default badge texts and the scheduled task name follow
+the server language (*Dashboard → General → Preferred display language*).
+
+To add a language, add an entry next to `en` and `es` in the `TEXT` dictionaries of
+`Jellyfin.Plugin.MediaBadges/Configuration/configPage.html` (settings page) and
+`Jellyfin.Plugin.MediaBadges/Web/mediaBadges.js` (badges and filter buttons).
 
 ## Building
 
