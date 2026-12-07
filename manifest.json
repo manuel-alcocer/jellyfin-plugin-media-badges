@@ -1,0 +1,20 @@
+[
+  {
+    "guid": "b7e3d2a1-5c4f-4b8e-9d6a-3f2e1c0b9a84",
+    "name": "Media Badges",
+    "description": "Shows configurable badges (CD, Vinyl, 4K, HDR...) on albums, movies, series and photos in the web client and lets you filter a library by them.",
+    "overview": "CD, Vinyl, 4K, HDR... badges and filters for your libraries",
+    "owner": "manuel-alcocer",
+    "category": "General",
+    "versions": [
+      {
+        "version": "1.0.0.0",
+        "changelog": "## 1.0.0 (2026-12-07)\n\n### ⚠ BREAKING CHANGES\n\n* the plugin, its API route and its settings file are renamed\n  from Album Badges to Media Badges.\n\n### Features\n\n* album badges with filter buttons for music libraries ([3ae52a9](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/commit/3ae52a98e449b8fa21335284cbebd4d48cb35b78))\n* default badge texts and scheduled task follow the server language ([e972983](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/commit/e97298363904d8bd081a235bbcf02a291cfe7c18))\n* own entry in the dashboard side menu ([e38b40d](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/commit/e38b40d153487c74910ccc307db9cda207606203))\n* rename to Media Badges and support movies, series, episodes and photos ([31458fc](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/commit/31458fc53a941bdb80f15657aeb1d629cbc37b92))\n\n### Bug Fixes\n\n* default CD badge also matches SHM-CD, HDCD and similar media ([47fefd2](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/commit/47fefd21c89cb3a957b8aa42c6b58a72d36c4579))",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/releases/download/v1.0.0/media-badges_1.0.0.0.zip",
+        "checksum": "0c7d6932641997cf5d4cf1491451c6d6",
+        "timestamp": "2026-12-07T09:25:44Z"
+      }
+    ]
+  }
+]
