@@ -1,11 +1,11 @@
 # Media Badges — Jellyfin plugin
 
-[🇪🇸 Leer en español](README.es.md)
-
 [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2)
 
 If this plugin is useful to you, you can support its development with a
 [donation via PayPal](https://www.paypal.com/donate/?hosted_button_id=6BPHS8S9PSWD2). Thank you!
+
+[🇪🇸 Leer en español](README.es.md)
 
 Configurable **badges** — CD, Vinyl, 4K, HDR, Dolby Vision, Atmos, or anything you want — on
 albums, movies, series, episodes and photos in the Jellyfin web client, plus **quick filter buttons**
