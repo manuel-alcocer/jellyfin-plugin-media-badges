@@ -55,7 +55,7 @@ Después de reiniciar, **recarga el cliente web** (Ctrl+F5) una vez para que car
 *Panel de control → Complementos → Album Badges*.
 
 La primera vez se crean dos distintivos que leen la etiqueta `MEDIA` de los ficheros:
-**CD** (`MEDIA` = `CD`) y **Vinyl** (`MEDIA` contiene `Vinyl`, así que `12" Vinyl` también vale).
+**CD** (`MEDIA` contiene `CD`, así que `SHM-CD` o `HDCD` también valen) y **Vinyl** (`MEDIA` contiene `Vinyl`, así que `12" Vinyl` también vale).
 Cámbialos o sustitúyelos por distintivos de tipo *Carpeta* si tus ficheros no están etiquetados.
 **Guardar y aplicar** guarda la configuración y etiqueta los álbumes en el momento.
 

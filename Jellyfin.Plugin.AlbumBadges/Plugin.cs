@@ -20,7 +20,8 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         {
             Configuration.Rules.Add(new BadgeRule
             {
-                Label = "CD", Color = "#1e88e5", Source = BadgeSource.FileTag, FileTagName = "MEDIA", FileTagValue = "CD"
+                Label = "CD", Color = "#1e88e5", Source = BadgeSource.FileTag, FileTagName = "MEDIA", FileTagValue = "CD",
+                ExactMatch = false
             });
             Configuration.Rules.Add(new BadgeRule
             {

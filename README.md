@@ -63,7 +63,7 @@ After restarting, **reload the web client** (Ctrl+F5) once so it loads the scrip
 ![Settings](docs/images/settings.png)
 
 On first start two badges are created that read the `MEDIA` tag of the audio files:
-**CD** (`MEDIA` = `CD`) and **Vinyl** (`MEDIA` contains `Vinyl`, so `12" Vinyl` also matches).
+**CD** (`MEDIA` contains `CD`, so `SHM-CD` or `HDCD` also match) and **Vinyl** (`MEDIA` contains `Vinyl`, so `12" Vinyl` also matches).
 Change them or replace them with *Folder* badges if your files are not tagged. **Save and apply**
 stores the settings and tags the albums straight away.
 
