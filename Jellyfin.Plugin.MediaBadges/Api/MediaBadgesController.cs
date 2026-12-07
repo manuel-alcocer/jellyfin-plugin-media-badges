@@ -1,28 +1,28 @@
 using System.Net.Mime;
-using Jellyfin.Plugin.AlbumBadges.Services;
+using Jellyfin.Plugin.MediaBadges.Services;
 using MediaBrowser.Common.Api;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Jellyfin.Plugin.AlbumBadges.Api;
+namespace Jellyfin.Plugin.MediaBadges.Api;
 
 [ApiController]
-[Route("AlbumBadges")]
-public class AlbumBadgesController : ControllerBase
+[Route("MediaBadges")]
+public class MediaBadgesController : ControllerBase
 {
     private readonly BadgeService _badges;
 
-    public AlbumBadgesController(BadgeService badges)
+    public MediaBadgesController(BadgeService badges)
     {
         _badges = badges;
     }
 
     /// <summary>The web client script (loaded before login, so anonymous).</summary>
-    [HttpGet("albumBadges.js")]
+    [HttpGet("mediaBadges.js")]
     [AllowAnonymous]
     public ActionResult GetScript()
     {
-        var stream = typeof(Plugin).Assembly.GetManifestResourceStream($"{typeof(Plugin).Namespace}.Web.albumBadges.js");
+        var stream = typeof(Plugin).Assembly.GetManifestResourceStream($"{typeof(Plugin).Namespace}.Web.mediaBadges.js");
         if (stream is null)
         {
             return NotFound();

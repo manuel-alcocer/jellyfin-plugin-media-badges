@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Net.Http.Headers;
 
-namespace Jellyfin.Plugin.AlbumBadges.Services;
+namespace Jellyfin.Plugin.MediaBadges.Services;
 
 /// <summary>
 /// Puts <see cref="ScriptInjectionMiddleware"/> in front of the Jellyfin pipeline, so the web
@@ -23,11 +23,11 @@ public class ScriptInjectionStartupFilter : IStartupFilter
 }
 
 /// <summary>
-/// Adds the Album Badges script to the web client index.html.
+/// Adds the Media Badges script to the web client index.html.
 /// </summary>
 public class ScriptInjectionMiddleware
 {
-    private const string Marker = "AlbumBadges/albumBadges.js";
+    private const string Marker = "MediaBadges/mediaBadges.js";
 
     private readonly RequestDelegate _next;
 

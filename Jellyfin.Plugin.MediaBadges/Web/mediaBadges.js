@@ -1,27 +1,40 @@
 /*
- * Album Badges — web client script.
- * Injected into the Jellyfin web client index.html by the Album Badges plugin. It shows the badge
- * of every album (CD, Vinyl...) on album cards and on the album page, and adds quick filter chips
- * to the albums view of music libraries (they drive the native "Tags" filter).
+ * Media Badges — web client script.
+ * Injected into the Jellyfin web client index.html by the Media Badges plugin. It shows the badges
+ * of albums, movies, series, episodes and photos (CD, Vinyl, 4K, HDR...) on their cards and on
+ * their page, and adds quick filter chips to the library views (they drive the native "Tags" filter).
  */
 (function () {
     'use strict';
 
-    if (window.__albumBadges) {
+    if (window.__mediaBadges) {
         return;
     }
-    window.__albumBadges = true;
+    window.__mediaBadges = true;
 
     var REFRESH_MS = 60 * 1000;
     var FILTER_ICON = '[data-testid="FilterAltIcon"]';
+    // Library views (jellyfin-web LibraryTab) and the item kind they list.
+    var VIEW_KINDS = {
+        albums: 'MusicAlbum',
+        movies: 'Movie',
+        series: 'Series',
+        episodes: 'Episode',
+        musicvideos: 'MusicVideo',
+        videos: 'Video',
+        photos: 'Photo',
+        photoalbums: 'PhotoAlbum'
+    };
     var data = null;
     var loadedAt = 0;
     var loading = null;
     var scheduled = false;
+    // Library id → view the library page last read its settings for.
+    var currentViews = {};
 
     var TEXT = {
-        en: { all: 'All', filter: 'Show only albums with this badge' },
-        es: { all: 'Todos', filter: 'Mostrar solo los álbumes con esta etiqueta' }
+        en: { all: 'All', filter: 'Show only the items with this badge' },
+        es: { all: 'Todos', filter: 'Mostrar solo los elementos con este distintivo' }
     };
 
     function text(key) {
@@ -29,26 +42,42 @@
         return (TEXT[lang] || TEXT.en)[key];
     }
 
+    // The library views keep their settings in localStorage under "<view> - <library id>"; noting
+    // which key they read tells which view is on screen.
+    (function watchViewSettings() {
+        var getItem = Storage.prototype.getItem;
+        Storage.prototype.getItem = function (key) {
+            if (this === window.localStorage && typeof key === 'string') {
+                var match = /^([a-z]+) - ([0-9a-f]{32})$/.exec(key);
+                // Also views without chips (favorites, genres...), so they hide the chips.
+                if (match) {
+                    currentViews[match[2]] = match[1];
+                }
+            }
+            return getItem.apply(this, arguments);
+        };
+    })();
+
     function addStyle() {
         var style = document.createElement('style');
-        style.id = 'albumBadgesStyle';
+        style.id = 'mediaBadgesStyle';
         style.textContent = [
-            '.ab-badges{position:absolute;z-index:2;display:flex;flex-wrap:wrap;gap:.25em;pointer-events:none;max-width:90%;}',
-            '.ab-pos-top-left{top:.4em;left:.4em;}',
-            '.ab-pos-top-right{top:.4em;right:.4em;justify-content:flex-end;}',
-            '.ab-pos-bottom-left{bottom:.4em;left:.4em;}',
-            '.ab-pos-bottom-right{bottom:.4em;right:.4em;justify-content:flex-end;}',
-            '.ab-badge{display:inline-block;padding:.15em .5em;border-radius:.3em;font-size:.72em;font-weight:600;line-height:1.4;',
+            '.mb-badges{position:absolute;z-index:2;display:flex;flex-wrap:wrap;gap:.25em;pointer-events:none;max-width:90%;}',
+            '.mb-pos-top-left{top:.4em;left:.4em;}',
+            '.mb-pos-top-right{top:.4em;right:.4em;justify-content:flex-end;}',
+            '.mb-pos-bottom-left{bottom:.4em;left:.4em;}',
+            '.mb-pos-bottom-right{bottom:.4em;right:.4em;justify-content:flex-end;}',
+            '.mb-badge{display:inline-block;padding:.15em .5em;border-radius:.3em;font-size:.72em;font-weight:600;line-height:1.4;',
             'color:#fff;letter-spacing:.03em;box-shadow:0 1px 3px rgba(0,0,0,.5);text-shadow:0 1px 1px rgba(0,0,0,.3);white-space:nowrap;}',
-            '.ab-inline{display:inline-flex;gap:.3em;margin-left:.6em;vertical-align:middle;}',
-            '.ab-inline .ab-badge{font-size:.45em;}',
-            '.ab-list{display:inline-flex;gap:.3em;margin-left:.5em;vertical-align:middle;}',
-            '.ab-list .ab-badge{font-size:.7em;}',
-            '.ab-filter{display:inline-flex;flex-wrap:wrap;gap:.4em;margin-left:1em;align-items:center;}',
-            '.ab-chip{border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:1em;padding:.25em .9em;',
+            '.mb-inline{display:inline-flex;gap:.3em;margin-left:.6em;vertical-align:middle;}',
+            '.mb-inline .mb-badge{font-size:.45em;}',
+            '.mb-list{display:inline-flex;gap:.3em;margin-left:.5em;vertical-align:middle;}',
+            '.mb-list .mb-badge{font-size:.7em;}',
+            '.mb-filter{display:inline-flex;flex-wrap:wrap;gap:.4em;margin-left:1em;align-items:center;}',
+            '.mb-chip{border:1px solid rgba(255,255,255,.25);background:transparent;color:inherit;border-radius:1em;padding:.25em .9em;',
             'font:inherit;font-size:.85em;cursor:pointer;line-height:1.4;}',
-            '.ab-chip:hover{background:rgba(255,255,255,.1);}',
-            '.ab-chip.ab-active{border-color:transparent;color:#fff;font-weight:600;}'
+            '.mb-chip:hover{background:rgba(255,255,255,.1);}',
+            '.mb-chip.mb-active{border-color:transparent;color:#fff;font-weight:600;}'
         ].join('');
         document.head.appendChild(style);
     }
@@ -72,7 +101,7 @@
         if (loading) {
             return loading;
         }
-        loading = api.getJSON(api.getUrl('AlbumBadges/Data')).then(function (result) {
+        loading = api.getJSON(api.getUrl('MediaBadges/Data')).then(function (result) {
             data = result;
             loadedAt = Date.now();
             return data;
@@ -98,9 +127,13 @@
         return (id || '').replace(/-/g, '').toLowerCase();
     }
 
+    function badgesOf(id) {
+        return rulesOf(data.Items[normalizeId(id)]);
+    }
+
     function badgeElement(rule) {
         var badge = document.createElement('span');
-        badge.className = 'ab-badge';
+        badge.className = 'mb-badge';
         badge.textContent = rule.Label;
         badge.style.background = rule.Color || '#00a4dc';
         return badge;
@@ -109,8 +142,8 @@
     /** Puts the badges of an item into host (once; replaced when they change). */
     function render(host, className, rules) {
         var key = rules.map(function (r) { return r.Id + r.Label + r.Color; }).join('|') + '|' + className;
-        var existing = host.querySelector(':scope > .ab-badges, :scope > .ab-inline, :scope > .ab-list');
-        if (existing && existing.getAttribute('data-ab-key') === key) {
+        var existing = host.querySelector(':scope > .mb-badges, :scope > .mb-inline, :scope > .mb-list');
+        if (existing && existing.getAttribute('data-mb-key') === key) {
             return;
         }
         if (existing) {
@@ -121,7 +154,7 @@
         }
         var container = document.createElement('span');
         container.className = className;
-        container.setAttribute('data-ab-key', key);
+        container.setAttribute('data-mb-key', key);
         rules.forEach(function (rule) {
             container.appendChild(badgeElement(rule));
         });
@@ -129,17 +162,17 @@
     }
 
     function decorateCards() {
-        var position = 'ab-badges ab-pos-' + (data.BadgePosition || 'top-left');
-        document.querySelectorAll('.card[data-type="MusicAlbum"][data-id]').forEach(function (card) {
+        var position = 'mb-badges mb-pos-' + (data.BadgePosition || 'top-left');
+        document.querySelectorAll('.card[data-id]').forEach(function (card) {
             var host = card.querySelector('.cardScalable');
             if (host) {
-                render(host, position, data.ShowOnCards ? rulesOf(data.Albums[normalizeId(card.getAttribute('data-id'))]) : []);
+                render(host, position, data.ShowOnCards ? badgesOf(card.getAttribute('data-id')) : []);
             }
         });
-        document.querySelectorAll('.listItem[data-type="MusicAlbum"][data-id]').forEach(function (item) {
+        document.querySelectorAll('.listItem[data-id]').forEach(function (item) {
             var host = item.querySelector('.listItemBodyText');
             if (host) {
-                render(host, 'ab-list', data.ShowOnCards ? rulesOf(data.Albums[normalizeId(item.getAttribute('data-id'))]) : []);
+                render(host, 'mb-list', data.ShowOnCards ? badgesOf(item.getAttribute('data-id')) : []);
             }
         });
     }
@@ -161,17 +194,15 @@
         }
         var page = document.querySelector('.itemDetailPage:not(.hide)');
         var title = page && page.querySelector('.nameContainer .itemName');
-        if (!title) {
-            return;
+        if (title) {
+            render(title, 'mb-inline', data.ShowOnDetails ? badgesOf(hashParams().get('id')) : []);
         }
-        var ids = data.ShowOnDetails ? data.Albums[normalizeId(hashParams().get('id'))] : null;
-        render(title, 'ab-inline', rulesOf(ids));
     }
 
     // ----------------------------------------------------------------- filter chips
 
-    function storageKey(libraryId) {
-        return 'albums - ' + libraryId;
+    function storageKey(view, libraryId) {
+        return view + ' - ' + libraryId;
     }
 
     function readViewSettings(key) {
@@ -182,25 +213,29 @@
         }
     }
 
-    function currentTags(libraryId) {
-        var settings = readViewSettings(storageKey(libraryId));
+    function currentTags(view, libraryId) {
+        var settings = readViewSettings(storageKey(view, libraryId));
         return (settings && settings.Filters && settings.Filters.Tags) || [];
     }
 
-    function setTagFilter(libraryId, tag) {
-        var key = storageKey(libraryId);
-        var old = window.localStorage.getItem(key);
-        var settings = readViewSettings(key) || {
+    /** Same defaults as jellyfin-web uses when a view has no saved settings yet. */
+    function defaultViewSettings(view) {
+        return {
             ShowTitle: true,
             ShowYear: true,
             ViewMode: 'grid',
             ImageType: 'Primary',
             CardLayout: false,
-            SortBy: ['SortName'],
+            SortBy: [view === 'episodes' ? 'SeriesSortName' : 'SortName'],
             SortOrder: 'Ascending',
-            StartIndex: 0,
-            Filters: {}
+            StartIndex: 0
         };
+    }
+
+    function setTagFilter(view, libraryId, tag) {
+        var key = storageKey(view, libraryId);
+        var old = window.localStorage.getItem(key);
+        var settings = readViewSettings(key) || defaultViewSettings(view);
         settings.Filters = settings.Filters || {};
         if (tag) {
             settings.Filters.Tags = [tag];
@@ -217,50 +252,38 @@
         schedule();
     }
 
-    function isAlbumsView(libraryId) {
-        var tab = hashParams().get('tab');
-        if (tab !== null) {
-            return tab === '0';
-        }
-        // Default landing view: decide from what is on screen.
-        var page = document.querySelector('.page:not(.hide)') || document;
-        var cards = page.querySelectorAll('.card[data-type][data-id], .listItem[data-type][data-id]');
-        if (!cards.length) {
-            return currentTags(libraryId).length > 0;
-        }
-        return Array.prototype.every.call(cards, function (card) {
-            return card.getAttribute('data-type') === 'MusicAlbum';
-        });
+    function removeFilterBars() {
+        document.querySelectorAll('.mb-filter').forEach(function (el) { el.remove(); });
     }
 
     function decorateFilterBar() {
-        var existing = document.querySelectorAll('.ab-filter');
         var libraryId = normalizeId(hashParams().get('topParentId'));
+        var view = libraryId ? currentViews[libraryId] : null;
         // The library view toolbar (with the native filter button) lives in the app header.
-        var icon = routeName() === 'music' && data.ShowFilterBar && libraryId ? document.querySelector(FILTER_ICON) : null;
+        var icon = view && data.ShowFilterBar ? document.querySelector(FILTER_ICON) : null;
         var toolbar = icon && icon.closest('.MuiToolbar-root');
-        var ruleIds = data.Libraries[libraryId] || [];
-        if (!toolbar || !ruleIds.length || !isAlbumsView(libraryId)) {
-            existing.forEach(function (el) { el.remove(); });
+        var ruleIds = (toolbar && data.Libraries[libraryId] && data.Libraries[libraryId][VIEW_KINDS[view]]) || [];
+        if (!ruleIds.length) {
+            removeFilterBars();
             return;
         }
 
         var rules = rulesOf(ruleIds);
-        var tags = currentTags(libraryId);
+        var tags = currentTags(view, libraryId);
         var active = tags.length === 1 ? tags[0].toLowerCase() : (tags.length ? null : '');
-        var key = libraryId + '|' + active + '|' + rules.map(function (r) { return r.Id + r.Label + r.Color; }).join(',');
-        var bar = toolbar.querySelector('.ab-filter');
-        if (bar && bar.getAttribute('data-ab-key') === key) {
+        var key = view + '|' + libraryId + '|' + active + '|' + rules.map(function (r) { return r.Id + r.Label + r.Color; }).join(',');
+        var bar = toolbar.querySelector('.mb-filter');
+        if (bar && bar.getAttribute('data-mb-key') === key) {
             return;
         }
-        existing.forEach(function (el) { el.remove(); });
+        removeFilterBars();
 
         bar = document.createElement('div');
-        bar.className = 'ab-filter';
-        bar.setAttribute('data-ab-key', key);
-        bar.appendChild(chip(text('all'), null, active === '', libraryId, null));
+        bar.className = 'mb-filter';
+        bar.setAttribute('data-mb-key', key);
+        bar.appendChild(chip(text('all'), null, active === '', view, libraryId, null));
         rules.forEach(function (rule) {
-            bar.appendChild(chip(rule.Label, rule.Color, active === rule.Tag.toLowerCase(), libraryId, rule.Tag));
+            bar.appendChild(chip(rule.Label, rule.Color, active === rule.Tag.toLowerCase(), view, libraryId, rule.Tag));
         });
 
         // After the title and the item count.
@@ -268,10 +291,10 @@
         anchor.insertAdjacentElement('afterend', bar);
     }
 
-    function chip(label, color, active, libraryId, tag) {
+    function chip(label, color, active, view, libraryId, tag) {
         var button = document.createElement('button');
         button.type = 'button';
-        button.className = 'ab-chip' + (active ? ' ab-active' : '');
+        button.className = 'mb-chip' + (active ? ' mb-active' : '');
         button.textContent = label;
         if (tag) {
             button.title = text('filter');
@@ -282,7 +305,7 @@
         button.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            setTagFilter(libraryId, tag);
+            setTagFilter(view, libraryId, tag);
         });
         return button;
     }
@@ -303,7 +326,7 @@
                 decorateDetails();
                 decorateFilterBar();
             } catch (e) {
-                console.warn('AlbumBadges:', e);
+                console.warn('MediaBadges:', e);
             } finally {
                 observer.observe(document.body, { childList: true, subtree: true });
             }

@@ -1,7 +1,7 @@
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Tasks;
 
-namespace Jellyfin.Plugin.AlbumBadges.Services;
+namespace Jellyfin.Plugin.MediaBadges.Services;
 
 /// <summary>Applies the badges after every library scan.</summary>
 public class ApplyBadgesPostScanTask : ILibraryPostScanTask
@@ -27,13 +27,13 @@ public class ApplyBadgesScheduledTask : IScheduledTask
         _badges = badges;
     }
 
-    public string Name => "Apply album badges";
+    public string Name => "Apply media badges";
 
-    public string Key => "AlbumBadgesApply";
+    public string Key => "MediaBadgesApply";
 
-    public string Description => "Adds the badge tags to the music albums that match the Album Badges rules.";
+    public string Description => "Adds the badge tags to the items that match the Media Badges rules.";
 
-    public string Category => "Album Badges";
+    public string Category => "Media Badges";
 
     public Task ExecuteAsync(IProgress<double> progress, CancellationToken cancellationToken)
         => _badges.ApplyAsync(progress, cancellationToken);

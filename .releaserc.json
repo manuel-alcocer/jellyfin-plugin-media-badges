@@ -13,7 +13,7 @@
       "message": "chore(release): ${nextRelease.version} [skip ci]"
     }],
     ["@semantic-release/github", {
-      "assets": [{ "path": "dist/album-badges_*.zip", "label": "Plugin package (album-badges_${nextRelease.version}.0.zip)" }],
+      "assets": [{ "path": "dist/media-badges_*.zip", "label": "Plugin package (media-badges_${nextRelease.version}.0.zip)" }],
       "successComment": false,
       "failComment": false
     }]

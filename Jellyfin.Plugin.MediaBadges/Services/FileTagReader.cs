@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using TagLib;
 
-namespace Jellyfin.Plugin.AlbumBadges.Services;
+namespace Jellyfin.Plugin.MediaBadges.Services;
 
 /// <summary>
 /// Reads free-form tags (Vorbis comments, ID3v2 TXXX, MP4 freeform atoms, APE items) from audio

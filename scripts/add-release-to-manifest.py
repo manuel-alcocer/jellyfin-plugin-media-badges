@@ -5,7 +5,7 @@ Usage:
   scripts/add-release-to-manifest.py VERSION ["changelog text"] [--tag TAG] [--changelog-file FILE]
 
 VERSION is the 4-part plugin version (e.g. 1.1.0.0). The zip must exist at
-dist/album-badges_VERSION.zip and be uploaded as an asset of the GitHub release TAG
+dist/media-badges_VERSION.zip and be uploaded as an asset of the GitHub release TAG
 (default: vVERSION).
 """
 import argparse
@@ -14,7 +14,7 @@ import hashlib
 import json
 import pathlib
 
-REPO = "manuel-alcocer/jellyfin-plugin-album-badges"
+REPO = "manuel-alcocer/jellyfin-plugin-media-badges"
 GUID = "b7e3d2a1-5c4f-4b8e-9d6a-3f2e1c0b9a84"
 TARGET_ABI = "12.0.0.0"
 
@@ -32,15 +32,15 @@ if args.changelog_file:
 if not changelog:
     changelog = f"https://github.com/{REPO}/releases/tag/{tag}"
 root = pathlib.Path(__file__).resolve().parent.parent
-zip_path = root / "dist" / f"album-badges_{version}.zip"
+zip_path = root / "dist" / f"media-badges_{version}.zip"
 manifest_path = root / "manifest.json"
 
 checksum = hashlib.md5(zip_path.read_bytes()).hexdigest()
 manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else [{
     "guid": GUID,
-    "name": "Album Badges",
-    "description": "Shows configurable badges (CD, Vinyl...) on music albums in the web client and lets you filter a music library by them.",
-    "overview": "CD / Vinyl badges and filters for music albums",
+    "name": "Media Badges",
+    "description": "Shows configurable badges (CD, Vinyl, 4K, HDR...) on albums, movies, series and photos in the web client and lets you filter a library by them.",
+    "overview": "CD, Vinyl, 4K, HDR... badges and filters for your libraries",
     "owner": "manuel-alcocer",
     "category": "General",
     "versions": [],
@@ -52,7 +52,7 @@ plugin["versions"].insert(0, {
     "version": version,
     "changelog": changelog,
     "targetAbi": TARGET_ABI,
-    "sourceUrl": f"https://github.com/{REPO}/releases/download/{tag}/album-badges_{version}.zip",
+    "sourceUrl": f"https://github.com/{REPO}/releases/download/{tag}/media-badges_{version}.zip",
     "checksum": checksum,
     "timestamp": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
 })

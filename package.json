@@ -1,7 +1,7 @@
 {
-  "name": "jellyfin-plugin-album-badges",
+  "name": "jellyfin-plugin-media-badges",
   "private": true,
-  "description": "Release tooling (semantic-release) for the Album Badges Jellyfin plugin",
+  "description": "Release tooling (semantic-release) for the Media Badges Jellyfin plugin",
   "license": "GPL-3.0-only",
   "scripts": {
     "release": "semantic-release"

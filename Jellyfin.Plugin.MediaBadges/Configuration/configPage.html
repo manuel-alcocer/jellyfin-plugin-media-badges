@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Media Badges</title>
+</head>
+<body>
+<div id="mediaBadgesConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
+     data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <style>
+        #mediaBadgesConfigPage .mb-section { margin-bottom: 2em; }
+        #mediaBadgesConfigPage .mb-help { opacity: .7; font-size: .92em; margin: .3em 0 1em; }
+        #mediaBadgesConfigPage .mb-rule { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1);
+            border-radius: 8px; padding: 1em 1.2em; margin-bottom: 1em; }
+        #mediaBadgesConfigPage .mb-rule.mb-disabled { opacity: .55; }
+        #mediaBadgesConfigPage .mb-grid { display: flex; flex-wrap: wrap; gap: .8em 1.2em; align-items: flex-end; }
+        #mediaBadgesConfigPage .mb-row { margin-top: .8em; }
+        #mediaBadgesConfigPage .mb-field { display: flex; flex-direction: column; gap: .3em; flex: 1 1 200px; min-width: 160px; }
+        #mediaBadgesConfigPage .mb-field.mb-narrow { flex: 0 0 auto; min-width: 0; }
+        #mediaBadgesConfigPage .mb-field > span, #mediaBadgesConfigPage .mb-types > span { font-size: .88em; opacity: .8; }
+        #mediaBadgesConfigPage .mb-input { height: 2.4em; box-sizing: border-box; padding: 0 .6em; background: #292929; color: inherit;
+            border: 1px solid rgba(255,255,255,.15); border-radius: 4px; font: inherit; color-scheme: dark; }
+        #mediaBadgesConfigPage input[type=color].mb-input { width: 3.2em; padding: .2em; }
+        #mediaBadgesConfigPage .mb-check { display: inline-flex; align-items: center; gap: .5em; height: 2.4em; cursor: pointer; white-space: nowrap; }
+        #mediaBadgesConfigPage .mb-check input { width: 1.2em; height: 1.2em; accent-color: #00a4dc; margin: 0; }
+        #mediaBadgesConfigPage .mb-types { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.1em; }
+        #mediaBadgesConfigPage .mb-types > span { margin-right: .3em; }
+        #mediaBadgesConfigPage .mb-btn { height: 2.4em; padding: 0 1.1em; border: 0; border-radius: 4px; cursor: pointer; font: inherit;
+            background: rgba(255,255,255,.12); color: inherit; }
+        #mediaBadgesConfigPage .mb-btn:hover { background: rgba(255,255,255,.2); }
+        #mediaBadgesConfigPage .mb-btn.primary { background: #00a4dc; color: #fff; }
+        #mediaBadgesConfigPage .mb-btn.danger:hover { background: #b33; }
+        #mediaBadgesConfigPage .mb-actions { display: flex; gap: .6em; flex-wrap: wrap; align-items: center; margin: 1em 0; }
+        #mediaBadgesConfigPage .mb-preview { display: inline-block; padding: .15em .6em; border-radius: .3em; font-weight: 600; color: #fff;
+            font-size: .85em; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+        #mediaBadgesConfigPage .mb-note { font-size: .85em; opacity: .65; align-self: center; }
+        #mediaBadgesConfigPage .mb-status { margin-left: .5em; opacity: .85; }
+        #mediaBadgesConfigPage .mb-hidden { display: none !important; }
+    </style>
+    <div data-role="content">
+        <div class="content-primary">
+            <h2 class="sectionTitle">Media Badges</h2>
+            <p class="mb-help" data-t="intro"></p>
+
+            <div class="mb-section">
+                <h3 data-t="rulesTitle"></h3>
+                <p class="mb-help" data-t="rulesHelp"></p>
+                <div id="mbRules"></div>
+                <button type="button" class="mb-btn" id="mbAddRule" data-t="addRule"></button>
+            </div>
+
+            <div class="mb-section">
+                <h3 data-t="displayTitle"></h3>
+                <div class="mb-grid">
+                    <label class="mb-check"><input type="checkbox" id="mbShowOnCards"><span data-t="showOnCards"></span></label>
+                    <label class="mb-check"><input type="checkbox" id="mbShowOnDetails"><span data-t="showOnDetails"></span></label>
+                    <label class="mb-check"><input type="checkbox" id="mbShowFilterBar"><span data-t="showFilterBar"></span></label>
+                    <label class="mb-field mb-narrow"><span data-t="position"></span>
+                        <select class="mb-input" id="mbPosition">
+                            <option value="top-left" data-t="topLeft"></option>
+                            <option value="top-right" data-t="topRight"></option>
+                            <option value="bottom-left" data-t="bottomLeft"></option>
+                            <option value="bottom-right" data-t="bottomRight"></option>
+                        </select>
+                    </label>
+                </div>
+                <p class="mb-help" data-t="displayHelp"></p>
+            </div>
+
+            <div class="mb-actions">
+                <button type="button" class="mb-btn primary" id="mbSave" data-t="save"></button>
+                <span class="mb-status" id="mbStatus"></span>
+            </div>
+            <datalist id="mbFolders"></datalist>
+            <datalist id="mbValues-Resolution"><option value="8K"><option value="4K"><option value="1080p"><option value="720p"><option value="SD"></datalist>
+            <datalist id="mbValues-VideoRange"><option value="HDR"><option value="HDR10"><option value="HDR10+"><option value="Dolby Vision"><option value="HLG"><option value="SDR"></datalist>
+            <datalist id="mbValues-VideoCodec"><option value="hevc"><option value="h264"><option value="av1"><option value="vp9"><option value="mpeg2video"></datalist>
+            <datalist id="mbValues-AudioFormat"><option value="Atmos"><option value="TrueHD"><option value="DTS"><option value="DTS-HD MA"><option value="Dolby Digital Plus"><option value="Dolby Digital"><option value="flac"><option value="7.1"><option value="5.1"></datalist>
+            <datalist id="mbValues-Container"><option value="mkv"><option value="mp4"><option value="avi"><option value="flac"><option value="mp3"></datalist>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var pluginId = 'b7e3d2a1-5c4f-4b8e-9d6a-3f2e1c0b9a84';
+            var page = document.querySelector('#mediaBadgesConfigPage');
+            var config = null;
+            var ITEM_TYPES = ['MusicAlbum', 'Movie', 'Series', 'Season', 'Episode', 'MusicVideo', 'Video', 'Photo', 'PhotoAlbum'];
+            var CONTAINER_TYPES = ['MusicAlbum', 'Series', 'Season'];
+            var SOURCES = ['Folder', 'FileTag', 'JellyfinTag', 'MediaInfo'];
+            var PROPERTIES = ['Resolution', 'VideoRange', 'VideoCodec', 'AudioFormat', 'Container'];
+
+            var TEXT = {
+                en: {
+                    intro: 'Shows badges such as CD, Vinyl, 4K or HDR on albums, movies, series and photos in the web client, and quick filter buttons in the library views.',
+                    rulesTitle: 'Badges',
+                    rulesHelp: 'Each badge is stored as a Jellyfin tag on the items. Badges from a folder, an audio file tag or the technical information are added (and removed) by the plugin after every library scan and whenever an item changes; "Jellyfin tag" badges use tags you already set.',
+                    addRule: 'Add badge',
+                    enabled: 'Enabled', label: 'Label', color: 'Colour', source: 'Source', appliesTo: 'Applies to:',
+                    MusicAlbum: 'Albums', Movie: 'Movies', Series: 'Series', Season: 'Seasons', Episode: 'Episodes',
+                    MusicVideo: 'Music videos', Video: 'Videos', Photo: 'Photos', PhotoAlbum: 'Photo albums',
+                    srcFolder: 'Folder', srcFileTag: 'Audio file tag', srcJellyfinTag: 'Jellyfin tag', srcMediaInfo: 'Technical information',
+                    folder: 'Items below this folder', fileTagName: 'Tag name', fileTagValue: 'Value', fileTagNote: 'Music albums only.',
+                    property: 'Property', mediaValue: 'Value',
+                    Resolution: 'Resolution', VideoRange: 'Dynamic range (HDR)', VideoCodec: 'Video codec', AudioFormat: 'Audio format', Container: 'Container',
+                    exact: 'Exact value', exactHelp: 'Unticked: the value only has to contain it (e.g. Vinyl matches 12" Vinyl).',
+                    matchAll: 'Every track / episode', matchAllHelp: 'Albums, series and seasons: ticked, every track or episode must match; unticked, one is enough.',
+                    jellyfinTag: 'Jellyfin tag', jellyfinTagWritten: 'Jellyfin tag to write', sameAsLabel: 'same as the label',
+                    remove: 'Remove',
+                    displayTitle: 'Display',
+                    showOnCards: 'Badges on covers and lists', showOnDetails: 'Badges on the item page',
+                    showFilterBar: 'Filter buttons in the library views', position: 'Position on the cover',
+                    topLeft: 'Top left', topRight: 'Top right', bottomLeft: 'Bottom left', bottomRight: 'Bottom right',
+                    displayHelp: 'Works in the Jellyfin web client and in the apps that use it (desktop, Android, Android TV...). Reload the page after saving.',
+                    save: 'Save and apply', saving: 'Saving and applying...', saved: 'Saved. Items changed: ', error: 'Error: '
+                },
+                es: {
+                    intro: 'Muestra distintivos como CD, Vinilo, 4K o HDR en álbumes, películas, series y fotos del cliente web, y botones de filtro rápido en las vistas de las bibliotecas.',
+                    rulesTitle: 'Distintivos',
+                    rulesHelp: 'Cada distintivo se guarda como una etiqueta de Jellyfin en los elementos. Los que salen de una carpeta, de una etiqueta del fichero de audio o de la información técnica los añade (y quita) el plugin después de cada escaneo y cada vez que cambia un elemento; los de tipo "Etiqueta de Jellyfin" usan etiquetas que ya hayas puesto tú.',
+                    addRule: 'Añadir distintivo',
+                    enabled: 'Activo', label: 'Texto', color: 'Color', source: 'Origen', appliesTo: 'Se aplica a:',
+                    MusicAlbum: 'Álbumes', Movie: 'Películas', Series: 'Series', Season: 'Temporadas', Episode: 'Episodios',
+                    MusicVideo: 'Vídeos musicales', Video: 'Vídeos', Photo: 'Fotos', PhotoAlbum: 'Álbumes de fotos',
+                    srcFolder: 'Carpeta', srcFileTag: 'Etiqueta del fichero de audio', srcJellyfinTag: 'Etiqueta de Jellyfin', srcMediaInfo: 'Información técnica',
+                    folder: 'Elementos dentro de esta carpeta', fileTagName: 'Nombre de la etiqueta', fileTagValue: 'Valor', fileTagNote: 'Solo álbumes de música.',
+                    property: 'Propiedad', mediaValue: 'Valor',
+                    Resolution: 'Resolución', VideoRange: 'Rango dinámico (HDR)', VideoCodec: 'Códec de vídeo', AudioFormat: 'Formato de audio', Container: 'Contenedor',
+                    exact: 'Valor exacto', exactHelp: 'Sin marcar: basta con que el valor lo contenga (p. ej. Vinyl encaja con 12" Vinyl).',
+                    matchAll: 'Todas las pistas / episodios', matchAllHelp: 'Álbumes, series y temporadas: marcado, todas las pistas o episodios deben cumplirlo; sin marcar, basta con uno.',
+                    jellyfinTag: 'Etiqueta de Jellyfin', jellyfinTagWritten: 'Etiqueta de Jellyfin que se escribe', sameAsLabel: 'igual que el texto',
+                    remove: 'Quitar',
+                    displayTitle: 'Visualización',
+                    showOnCards: 'Distintivos en portadas y listas', showOnDetails: 'Distintivos en la página del elemento',
+                    showFilterBar: 'Botones de filtro en las vistas de las bibliotecas', position: 'Posición en la portada',
+                    topLeft: 'Arriba a la izquierda', topRight: 'Arriba a la derecha', bottomLeft: 'Abajo a la izquierda', bottomRight: 'Abajo a la derecha',
+                    displayHelp: 'Funciona en el cliente web de Jellyfin y en las apps que lo usan (escritorio, Android, Android TV...). Recarga la página después de guardar.',
+                    save: 'Guardar y aplicar', saving: 'Guardando y aplicando...', saved: 'Guardado. Elementos modificados: ', error: 'Error: '
+                }
+            };
+
+            function t(key) {
+                var lang = (document.documentElement.lang || navigator.language || 'en').toLowerCase().slice(0, 2);
+                return (TEXT[lang] || TEXT.en)[key] || TEXT.en[key] || key;
+            }
+
+            function translate(root) {
+                root.querySelectorAll('[data-t]').forEach(function (el) {
+                    el.textContent = t(el.getAttribute('data-t'));
+                });
+            }
+
+            function el(html) {
+                var tpl = document.createElement('template');
+                tpl.innerHTML = html.trim();
+                return tpl.content.firstChild;
+            }
+
+            function escapeAttr(value) {
+                return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+            }
+
+            function newRule() {
+                return {
+                    Id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random())).replace(/-/g, ''),
+                    Enabled: true, Label: '', Color: '#00a4dc', ItemTypes: ['MusicAlbum'], Source: 'Folder', FolderPath: '',
+                    FileTagName: 'MEDIA', FileTagValue: '', MediaProperty: 'Resolution', MediaValue: '',
+                    ExactMatch: true, MatchAllChildren: false, JellyfinTag: ''
+                };
+            }
+
+            // The server may send enums as numbers.
+            function enumName(value, names) {
+                return typeof value === 'number' ? names[value] : value;
+            }
+
+            function options(values, prefix) {
+                return values.map(function (v) {
+                    return '<option value="' + v + '" data-t="' + (prefix || '') + v + '"></option>';
+                }).join('');
+            }
+
+            function renderRule(rule) {
+                var types = ITEM_TYPES.map(function (type) {
+                    return '<label class="mb-check"><input type="checkbox" data-type="' + type + '"><span data-t="' + type + '"></span></label>';
+                }).join('');
+                var node = el(
+                    '<div class="mb-rule">' +
+                    '<div class="mb-grid">' +
+                    '<label class="mb-check"><input type="checkbox" data-k="Enabled"><span data-t="enabled"></span></label>' +
+                    '<label class="mb-field"><span data-t="label"></span><input class="mb-input" data-k="Label" value="' + escapeAttr(rule.Label) + '"></label>' +
+                    '<label class="mb-field mb-narrow"><span data-t="color"></span><input type="color" class="mb-input" data-k="Color" value="' + escapeAttr(rule.Color) + '"></label>' +
+                    '<label class="mb-field"><span data-t="source"></span><select class="mb-input" data-k="Source">' + options(SOURCES, 'src') + '</select></label>' +
+                    '<span class="mb-field mb-narrow"><span>&nbsp;</span><span class="mb-preview"></span></span>' +
+                    '<span class="mb-field mb-narrow"><span>&nbsp;</span><button type="button" class="mb-btn danger" data-t="remove"></button></span>' +
+                    '</div>' +
+                    '<div class="mb-types mb-row"><span data-t="appliesTo"></span>' + types + '</div>' +
+                    '<div class="mb-grid mb-row">' +
+                    '<label class="mb-field mb-src-Folder" style="flex:3 1 320px"><span data-t="folder"></span><input class="mb-input" data-k="FolderPath" list="mbFolders" value="' + escapeAttr(rule.FolderPath) + '"></label>' +
+                    '<label class="mb-field mb-src-FileTag"><span data-t="fileTagName"></span><input class="mb-input" data-k="FileTagName" value="' + escapeAttr(rule.FileTagName) + '"></label>' +
+                    '<label class="mb-field mb-src-FileTag"><span data-t="fileTagValue"></span><input class="mb-input" data-k="FileTagValue" value="' + escapeAttr(rule.FileTagValue) + '"></label>' +
+                    '<label class="mb-field mb-src-MediaInfo"><span data-t="property"></span><select class="mb-input" data-k="MediaProperty">' + options(PROPERTIES) + '</select></label>' +
+                    '<label class="mb-field mb-src-MediaInfo"><span data-t="mediaValue"></span><input class="mb-input" data-k="MediaValue" value="' + escapeAttr(rule.MediaValue) + '"></label>' +
+                    '<label class="mb-check mb-src-FileTag mb-src-MediaInfo" data-exact><input type="checkbox" data-k="ExactMatch"><span data-t="exact"></span></label>' +
+                    '<label class="mb-check mb-src-MediaInfo" data-all><input type="checkbox" data-k="MatchAllChildren"><span data-t="matchAll"></span></label>' +
+                    '<label class="mb-field"><span class="mb-tag-title"></span><input class="mb-input" data-k="JellyfinTag" value="' + escapeAttr(rule.JellyfinTag) + '"></label>' +
+                    '<span class="mb-note mb-src-FileTag" data-t="fileTagNote"></span>' +
+                    '</div></div>');
+                translate(node);
+                node.querySelector('[data-k=Enabled]').checked = rule.Enabled !== false;
+                node.querySelector('[data-k=ExactMatch]').checked = rule.ExactMatch !== false;
+                node.querySelector('[data-k=MatchAllChildren]').checked = !!rule.MatchAllChildren;
+                node.querySelector('[data-exact]').title = t('exactHelp');
+                node.querySelector('[data-all]').title = t('matchAllHelp');
+                node.querySelector('[data-k=Source]').value = enumName(rule.Source, SOURCES);
+                node.querySelector('[data-k=MediaProperty]').value = enumName(rule.MediaProperty, PROPERTIES) || 'Resolution';
+                var ruleTypes = rule.ItemTypes && rule.ItemTypes.length ? rule.ItemTypes : ['MusicAlbum'];
+                node.querySelectorAll('[data-type]').forEach(function (box) {
+                    box.checked = ruleTypes.indexOf(box.getAttribute('data-type')) !== -1;
+                });
+                node._rule = rule;
+
+                function refresh() {
+                    var source = node.querySelector('[data-k=Source]').value;
+                    node.querySelectorAll('[class*="mb-src-"]').forEach(function (f) {
+                        f.classList.toggle('mb-hidden', !f.classList.contains('mb-src-' + source));
+                    });
+                    var hasContainers = CONTAINER_TYPES.some(function (type) {
+                        return node.querySelector('[data-type=' + type + ']').checked;
+                    });
+                    node.querySelector('[data-all]').classList.toggle('mb-hidden', source !== 'MediaInfo' || !hasContainers);
+                    node.querySelector('[data-k=MediaValue]').setAttribute('list', 'mbValues-' + node.querySelector('[data-k=MediaProperty]').value);
+                    var label = node.querySelector('[data-k=Label]').value;
+                    node.querySelector('.mb-tag-title').textContent = source === 'JellyfinTag' ? t('jellyfinTag') : t('jellyfinTagWritten');
+                    node.querySelector('[data-k=JellyfinTag]').placeholder = t('sameAsLabel') + (label ? ' (' + label + ')' : '');
+                    var preview = node.querySelector('.mb-preview');
+                    preview.textContent = label || '?';
+                    preview.style.background = node.querySelector('[data-k=Color]').value;
+                    node.classList.toggle('mb-disabled', !node.querySelector('[data-k=Enabled]').checked);
+                }
+
+                node.addEventListener('input', refresh);
+                node.addEventListener('change', refresh);
+                node.querySelector('.danger').addEventListener('click', function () { node.remove(); });
+                refresh();
+                return node;
+            }
+
+            function readRules() {
+                return Array.prototype.map.call(page.querySelectorAll('.mb-rule'), function (node) {
+                    var rule = Object.assign({}, node._rule);
+                    node.querySelectorAll('[data-k]').forEach(function (input) {
+                        var k = input.getAttribute('data-k');
+                        rule[k] = input.type === 'checkbox' ? input.checked : input.value.trim();
+                    });
+                    rule.ItemTypes = Array.prototype.filter.call(node.querySelectorAll('[data-type]'), function (box) {
+                        return box.checked;
+                    }).map(function (box) { return box.getAttribute('data-type'); });
+                    return rule;
+                });
+            }
+
+            function render() {
+                var list = page.querySelector('#mbRules');
+                list.innerHTML = '';
+                config.Rules.forEach(function (rule) { list.appendChild(renderRule(rule)); });
+                page.querySelector('#mbShowOnCards').checked = config.ShowOnCards;
+                page.querySelector('#mbShowOnDetails').checked = config.ShowOnDetails;
+                page.querySelector('#mbShowFilterBar').checked = config.ShowFilterBar;
+                page.querySelector('#mbPosition').value = config.BadgePosition || 'top-left';
+            }
+
+            function loadFolders() {
+                ApiClient.getVirtualFolders().then(function (folders) {
+                    var list = page.querySelector('#mbFolders');
+                    list.innerHTML = '';
+                    folders.forEach(function (f) {
+                        (f.Locations || []).forEach(function (location) {
+                            var option = document.createElement('option');
+                            option.value = location;
+                            option.label = f.Name;
+                            list.appendChild(option);
+                        });
+                    });
+                });
+            }
+
+            function setStatus(message) {
+                page.querySelector('#mbStatus').textContent = message;
+            }
+
+            page.querySelector('#mbAddRule').addEventListener('click', function () {
+                page.querySelector('#mbRules').appendChild(renderRule(newRule()));
+            });
+
+            page.querySelector('#mbSave').addEventListener('click', function () {
+                config.Rules = readRules();
+                config.ShowOnCards = page.querySelector('#mbShowOnCards').checked;
+                config.ShowOnDetails = page.querySelector('#mbShowOnDetails').checked;
+                config.ShowFilterBar = page.querySelector('#mbShowFilterBar').checked;
+                config.BadgePosition = page.querySelector('#mbPosition').value;
+                setStatus(t('saving'));
+                ApiClient.updatePluginConfiguration(pluginId, config).then(function () {
+                    return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('MediaBadges/Apply'), dataType: 'json' });
+                }).then(function (result) {
+                    setStatus(t('saved') + ((result && result.Changed) || 0));
+                }).catch(function (e) {
+                    setStatus(t('error') + ((e && (e.statusText || e.message)) || e));
+                });
+            });
+
+            page.addEventListener('pageshow', function () {
+                translate(page);
+                setStatus('');
+                loadFolders();
+                ApiClient.getPluginConfiguration(pluginId).then(function (c) {
+                    config = c;
+                    render();
+                });
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>
