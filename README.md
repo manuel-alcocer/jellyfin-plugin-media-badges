@@ -58,7 +58,7 @@ After restarting, **reload the web client** (Ctrl+F5) once so it loads the scrip
 
 ## Configuration
 
-*Dashboard → Plugins → Album Badges*.
+*Dashboard → Album Badges* (its own entry in the dashboard side menu).
 
 ![Settings](docs/images/settings.png)
 
