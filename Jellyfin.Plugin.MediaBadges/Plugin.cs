@@ -1,6 +1,7 @@
 using Jellyfin.Plugin.MediaBadges.Configuration;
 using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
+using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
 
@@ -12,11 +13,11 @@ namespace Jellyfin.Plugin.MediaBadges;
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
-    public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
+    public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer, IServerConfigurationManager serverConfiguration)
         : base(applicationPaths, xmlSerializer)
     {
         Instance = this;
-        if (EnsureDefaults(Configuration))
+        if (EnsureDefaults(Configuration, serverConfiguration.Configuration.UICulture))
         {
             SaveConfiguration();
         }
@@ -46,11 +47,13 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
         ];
     }
 
-    private static bool EnsureDefaults(PluginConfiguration config)
+    private static bool EnsureDefaults(PluginConfiguration config, string? culture)
     {
         var changed = false;
         if (!config.Initialized)
         {
+            // Default badge texts follow the server language (Dashboard → General → Preferred display language).
+            var spanish = culture?.StartsWith("es", StringComparison.OrdinalIgnoreCase) == true;
             config.Rules.Add(new BadgeRule
             {
                 Label = "CD", Color = "#1e88e5", ItemTypes = ["MusicAlbum"], Source = BadgeSource.FileTag,
@@ -58,7 +61,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
             });
             config.Rules.Add(new BadgeRule
             {
-                Label = "Vinyl", Color = "#e53935", ItemTypes = ["MusicAlbum"], Source = BadgeSource.FileTag,
+                Label = spanish ? "Vinilo" : "Vinyl", Color = "#e53935", ItemTypes = ["MusicAlbum"], Source = BadgeSource.FileTag,
                 FileTagName = "MEDIA", FileTagValue = "Vinyl", ExactMatch = false
             });
             config.Rules.Add(new BadgeRule

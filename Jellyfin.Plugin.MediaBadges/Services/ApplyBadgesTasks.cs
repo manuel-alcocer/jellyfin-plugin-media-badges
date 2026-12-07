@@ -1,3 +1,4 @@
+using MediaBrowser.Controller.Configuration;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Model.Tasks;
 
@@ -21,17 +22,24 @@ public class ApplyBadgesPostScanTask : ILibraryPostScanTask
 public class ApplyBadgesScheduledTask : IScheduledTask
 {
     private readonly BadgeService _badges;
+    private readonly IServerConfigurationManager _serverConfiguration;
 
-    public ApplyBadgesScheduledTask(BadgeService badges)
+    public ApplyBadgesScheduledTask(BadgeService badges, IServerConfigurationManager serverConfiguration)
     {
         _badges = badges;
+        _serverConfiguration = serverConfiguration;
     }
 
-    public string Name => "Apply media badges";
+    // Jellyfin shows task names as given, so they follow the server language here.
+    private bool Spanish => _serverConfiguration.Configuration.UICulture?.StartsWith("es", StringComparison.OrdinalIgnoreCase) == true;
+
+    public string Name => Spanish ? "Aplicar distintivos" : "Apply media badges";
 
     public string Key => "MediaBadgesApply";
 
-    public string Description => "Adds the badge tags to the items that match the Media Badges rules.";
+    public string Description => Spanish
+        ? "Pone las etiquetas de los distintivos a los elementos que cumplen las reglas de Media Badges."
+        : "Adds the badge tags to the items that match the Media Badges rules.";
 
     public string Category => "Media Badges";
 
