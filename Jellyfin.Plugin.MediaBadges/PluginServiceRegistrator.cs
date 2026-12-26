@@ -11,6 +11,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
         serviceCollection.AddSingleton<FileTagReader>();
+        serviceCollection.AddSingleton<FileHistory>();
         serviceCollection.AddSingleton<BadgeService>();
         serviceCollection.AddHostedService<ItemWatcher>();
         serviceCollection.AddTransient<IStartupFilter, ScriptInjectionStartupFilter>();

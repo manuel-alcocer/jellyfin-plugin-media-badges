@@ -107,7 +107,7 @@ Cada distintivo tiene:
 | **Botón de filtro** | Ofrece un botón de filtro para el distintivo en las vistas de las bibliotecas. |
 | **Texto** | Lo que se ve en el distintivo y en el botón de filtro. |
 | **Color** | Color de fondo. La vista previa junto al origen muestra cómo queda. |
-| **Origen** | *Carpeta*, *Etiqueta del fichero de audio*, *Etiqueta de Jellyfin*, *Información técnica* o *Fecha de alta* (ver abajo). |
+| **Origen** | *Carpeta*, *Etiqueta del fichero de audio*, *Etiqueta de Jellyfin*, *Información técnica*, *Fecha de alta* o *Fichero reemplazado* (ver abajo). |
 | **Se aplica a** | Tipos de elemento que pueden llevar el distintivo: álbumes, películas, series, temporadas, episodios, vídeos musicales, vídeos, fotos y álbumes de fotos. |
 | **Etiqueta de Jellyfin que se escribe** | Etiqueta que se guarda en los elementos. Vacía = el texto. Útil si quieres un texto corto (p. ej. `LP`) pero una etiqueta descriptiva (p. ej. `Vinilo`), o la misma etiqueta en dos distintivos. |
 
@@ -161,6 +161,22 @@ Visualización → Comportamiento de la fecha de adición*).
 
 Los elementos dejan de ser nuevos con el tiempo, así que la tarea programada **Aplicar distintivos**
 se ejecuta **todos los días a las 04:00** por defecto para quitarles el distintivo.
+
+### Origen: Fichero reemplazado
+
+Títulos que ya tenías y cuyo fichero se ha cambiado por otro en los últimos **días**; por ejemplo, un
+distintivo **Mejorada** en una película que has vuelto a descargar con más calidad, sin cortes o en
+otro idioma. El plugin no juzga qué fichero es mejor: cuenta cualquier reemplazo.
+
+- El fichero anterior tiene que haber desaparecido. Si conservas los dos, la segunda copia es
+  simplemente un elemento nuevo.
+- El fichero nuevo puede llegar hasta 30 días después de borrar el anterior.
+- Renombrar o mover un fichero, o editar sus etiquetas, no es un reemplazo.
+- Los ficheros reemplazados dejan de contar como nuevos en los distintivos de *Fecha de alta* para
+  los mismos tipos de elemento.
+- Los álbumes, series y temporadas llevan el distintivo si se reemplazó alguna pista o episodio.
+- Solo se detectan los reemplazos posteriores a guardar el distintivo. El plugin recuerda los
+  ficheros en `Jellyfin.Plugin.MediaBadges.history.json`, en la carpeta de configuración de plugins.
 
 ### Origen: Etiqueta de Jellyfin
 
@@ -221,6 +237,7 @@ El cliente web vuelve a cargar la lista de distintivos cada minuto.
 | Hi-Res | Álbumes | Etiqueta de Jellyfin | etiqueta `Hi-Res` puesta a mano |
 | Vacaciones | Fotos, álbumes de fotos | Carpeta | `/media/fotos/Vacaciones 2024` |
 | Nuevo | Películas | Fecha de alta | últimos 30 días |
+| Mejorada | Películas, episodios | Fichero reemplazado | últimos 30 días |
 | 1080p | Películas | Información técnica | Resolución = `1080p`, *Mostrar distintivo* sin marcar (solo botón de filtro) |
 
 ## Unir bibliotecas

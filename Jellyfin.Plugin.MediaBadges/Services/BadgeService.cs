@@ -34,16 +34,18 @@ public class BadgeService
 
     private readonly ILibraryManager _libraryManager;
     private readonly FileTagReader _tagReader;
+    private readonly FileHistory _history;
     private readonly ILogger<BadgeService> _logger;
     private readonly SemaphoreSlim _applyLock = new(1, 1);
     private readonly object _dataLock = new();
     private BadgeData? _data;
     private DateTime _dataBuilt;
 
-    public BadgeService(ILibraryManager libraryManager, FileTagReader tagReader, ILogger<BadgeService> logger)
+    public BadgeService(ILibraryManager libraryManager, FileTagReader tagReader, FileHistory history, ILogger<BadgeService> logger)
     {
         _libraryManager = libraryManager;
         _tagReader = tagReader;
+        _history = history;
         _logger = logger;
         if (Plugin.Instance is { } plugin)
         {
@@ -88,6 +90,10 @@ public class BadgeService
             }
 
             var items = itemIds is null ? GetCandidates(rules, managed) : GetItems(itemIds);
+            var replacedRules = rules.Where(r => r.Source == BadgeSource.Replaced).ToList();
+            var replacedKinds = replacedRules.SelectMany(r => r.ItemTypes).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            UpdateHistory(replacedRules, itemIds is null ? null : items);
+
             var changed = 0;
             for (var i = 0; i < items.Count; i++)
             {
@@ -95,7 +101,7 @@ public class BadgeService
                 var item = items[i];
                 var kind = item.GetBaseItemKind().ToString();
                 var wanted = rules
-                    .Where(r => r.ItemTypes.Contains(kind, StringComparer.OrdinalIgnoreCase) && Matches(r, item))
+                    .Where(r => r.ItemTypes.Contains(kind, StringComparer.OrdinalIgnoreCase) && Matches(r, item, replacedKinds.Contains(kind)))
                     .Select(r => r.EffectiveTag)
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
@@ -213,6 +219,21 @@ public class BadgeService
         return data;
     }
 
+    /// <summary>Records the files of the changed items, or of the whole server when null.</summary>
+    private void UpdateHistory(List<BadgeRule> replacedRules, List<BaseItem>? changed)
+    {
+        var kinds = FileHistory.LeafKinds(KindsOf(replacedRules));
+        if (kinds.Length == 0)
+        {
+            return;
+        }
+
+        var leaves = changed is null
+            ? _libraryManager.GetItemList(new InternalItemsQuery { IncludeItemTypes = kinds, Recursive = true })
+            : changed.SelectMany(FileHistory.Leaves);
+        _history.Update(leaves, kinds, changed is null, DateTime.UtcNow);
+    }
+
     /// <summary>Items of the rules' kinds plus any item still carrying a managed tag.</summary>
     private List<BaseItem> GetCandidates(List<BadgeRule> rules, HashSet<string> managed)
     {
@@ -272,12 +293,12 @@ public class BadgeService
             BadgeSource.Folder => !string.IsNullOrWhiteSpace(rule.FolderPath),
             BadgeSource.FileTag => !string.IsNullOrWhiteSpace(rule.FileTagName) && !string.IsNullOrWhiteSpace(rule.FileTagValue),
             BadgeSource.MediaInfo => !string.IsNullOrWhiteSpace(rule.MediaValue),
-            BadgeSource.DateAdded => rule.Days > 0,
+            BadgeSource.DateAdded or BadgeSource.Replaced => rule.Days > 0,
             _ => true
         };
     }
 
-    private bool Matches(BadgeRule rule, BaseItem item)
+    private bool Matches(BadgeRule rule, BaseItem item, bool hasReplacedBadge)
     {
         return rule.Source switch
         {
@@ -285,7 +306,8 @@ public class BadgeService
             BadgeSource.FileTag => FirstTrackPath(item) is { } path
                 && _tagReader.Read(path, rule.FileTagName.Trim()).Any(v => ValueMatches(v, rule.FileTagValue, rule.ExactMatch)),
             BadgeSource.MediaInfo => MatchesMediaInfo(rule, item),
-            BadgeSource.DateAdded => MatchesDateAdded(rule, item),
+            BadgeSource.DateAdded => MatchesDateAdded(rule, item, hasReplacedBadge),
+            BadgeSource.Replaced => MatchesReplaced(rule, item),
             _ => false
         };
     }
@@ -310,9 +332,25 @@ public class BadgeService
         return rule.MatchAllChildren ? leaves.All(Leaf) : leaves.Any(Leaf);
     }
 
-    private static bool MatchesDateAdded(BadgeRule rule, BaseItem item)
+    private bool MatchesReplaced(BadgeRule rule, BaseItem item)
     {
         var since = DateTime.UtcNow.AddDays(-rule.Days);
+        return FileHistory.Leaves(item).Any(l => _history.IsReplacementSince(l, since));
+    }
+
+    private bool MatchesDateAdded(BadgeRule rule, BaseItem item, bool hasReplacedBadge)
+    {
+        var since = DateTime.UtcNow.AddDays(-rule.Days);
+        if (hasReplacedBadge)
+        {
+            // Files that replace a former one have their own badge: they do not make the title new.
+            var leaves = FileHistory.Leaves(item).ToList();
+            if (leaves.Any(_history.IsReplacement))
+            {
+                return leaves.Any(l => l.DateCreated >= since && !_history.IsReplacement(l));
+            }
+        }
+
         if (item.DateCreated >= since)
         {
             return true;

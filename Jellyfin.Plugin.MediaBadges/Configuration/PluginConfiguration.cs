@@ -20,7 +20,10 @@ public enum BadgeSource
     MediaInfo = 3,
 
     /// <summary>Items added to Jellyfin in the last days.</summary>
-    DateAdded = 4
+    DateAdded = 4,
+
+    /// <summary>Items whose file took the place of a former one in the last days.</summary>
+    Replaced = 5
 }
 
 /// <summary>
@@ -88,7 +91,7 @@ public class BadgeRule
     /// <summary>Value the property must have for <see cref="BadgeSource.MediaInfo"/> rules.</summary>
     public string MediaValue { get; set; } = string.Empty;
 
-    /// <summary>Number of days for <see cref="BadgeSource.DateAdded"/> rules.</summary>
+    /// <summary>Number of days for <see cref="BadgeSource.DateAdded"/> and <see cref="BadgeSource.Replaced"/> rules.</summary>
     public int Days { get; set; } = 30;
 
     /// <summary>When false, the file tag / media value only has to contain the expected value.</summary>

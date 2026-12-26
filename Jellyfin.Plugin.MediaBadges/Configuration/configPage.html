@@ -87,7 +87,7 @@
             var config = null;
             var ITEM_TYPES = ['MusicAlbum', 'Movie', 'Series', 'Season', 'Episode', 'MusicVideo', 'Video', 'Photo', 'PhotoAlbum'];
             var CONTAINER_TYPES = ['MusicAlbum', 'Series', 'Season'];
-            var SOURCES = ['Folder', 'FileTag', 'JellyfinTag', 'MediaInfo', 'DateAdded'];
+            var SOURCES = ['Folder', 'FileTag', 'JellyfinTag', 'MediaInfo', 'DateAdded', 'Replaced'];
             var PROPERTIES = ['Resolution', 'VideoRange', 'VideoCodec', 'AudioFormat', 'Container'];
 
             var TEXT = {
@@ -99,8 +99,9 @@
                     enabled: 'Enabled', showBadge: 'Show badge', showFilter: 'Filter button', label: 'Label', color: 'Colour', source: 'Source', appliesTo: 'Applies to:',
                     MusicAlbum: 'Albums', Movie: 'Movies', Series: 'Series', Season: 'Seasons', Episode: 'Episodes',
                     MusicVideo: 'Music videos', Video: 'Videos', Photo: 'Photos', PhotoAlbum: 'Photo albums',
-                    srcFolder: 'Folder', srcFileTag: 'Audio file tag', srcJellyfinTag: 'Jellyfin tag', srcMediaInfo: 'Technical information', srcDateAdded: 'Date added',
+                    srcFolder: 'Folder', srcFileTag: 'Audio file tag', srcJellyfinTag: 'Jellyfin tag', srcMediaInfo: 'Technical information', srcDateAdded: 'Date added', srcReplaced: 'File replaced',
                     days: 'Added in the last (days)', daysNote: 'Albums, series and seasons are also new when a track or episode was added in those days.',
+                    replacedDays: 'Replaced in the last (days)', replacedNote: 'Titles you already had whose file was replaced by another one. They no longer count as new for "Date added" badges. Only replacements made after this badge is saved are detected.',
                     folder: 'Items below this folder', fileTagName: 'Tag name', fileTagValue: 'Value', fileTagNote: 'Music albums only.',
                     property: 'Property', mediaValue: 'Value',
                     Resolution: 'Resolution', VideoRange: 'Dynamic range (HDR)', VideoCodec: 'Video codec', AudioFormat: 'Audio format', Container: 'Container',
@@ -123,8 +124,9 @@
                     enabled: 'Activo', showBadge: 'Mostrar distintivo', showFilter: 'Botón de filtro', label: 'Texto', color: 'Color', source: 'Origen', appliesTo: 'Se aplica a:',
                     MusicAlbum: 'Álbumes', Movie: 'Películas', Series: 'Series', Season: 'Temporadas', Episode: 'Episodios',
                     MusicVideo: 'Vídeos musicales', Video: 'Vídeos', Photo: 'Fotos', PhotoAlbum: 'Álbumes de fotos',
-                    srcFolder: 'Carpeta', srcFileTag: 'Etiqueta del fichero de audio', srcJellyfinTag: 'Etiqueta de Jellyfin', srcMediaInfo: 'Información técnica', srcDateAdded: 'Fecha de alta',
+                    srcFolder: 'Carpeta', srcFileTag: 'Etiqueta del fichero de audio', srcJellyfinTag: 'Etiqueta de Jellyfin', srcMediaInfo: 'Información técnica', srcDateAdded: 'Fecha de alta', srcReplaced: 'Fichero reemplazado',
                     days: 'Añadidos en los últimos (días)', daysNote: 'Los álbumes, series y temporadas también son nuevos si se les añadió una pista o episodio en esos días.',
+                    replacedDays: 'Reemplazados en los últimos (días)', replacedNote: 'Títulos que ya tenías y cuyo fichero se ha cambiado por otro. Dejan de contar como nuevos en los distintivos de "Fecha de alta". Solo se detectan los reemplazos posteriores a guardar este distintivo.',
                     folder: 'Elementos dentro de esta carpeta', fileTagName: 'Nombre de la etiqueta', fileTagValue: 'Valor', fileTagNote: 'Solo álbumes de música.',
                     property: 'Propiedad', mediaValue: 'Valor',
                     Resolution: 'Resolución', VideoRange: 'Rango dinámico (HDR)', VideoCodec: 'Códec de vídeo', AudioFormat: 'Formato de audio', Container: 'Contenedor',
@@ -205,8 +207,9 @@
                     '<label class="mb-field mb-src-FileTag"><span data-t="fileTagValue"></span><input class="mb-input" data-k="FileTagValue" value="' + escapeAttr(rule.FileTagValue) + '"></label>' +
                     '<label class="mb-field mb-src-MediaInfo"><span data-t="property"></span><select class="mb-input" data-k="MediaProperty">' + options(PROPERTIES) + '</select></label>' +
                     '<label class="mb-field mb-src-MediaInfo"><span data-t="mediaValue"></span><input class="mb-input" data-k="MediaValue" value="' + escapeAttr(rule.MediaValue) + '"></label>' +
-                    '<label class="mb-field mb-narrow mb-src-DateAdded"><span data-t="days"></span><input type="number" min="1" class="mb-input" data-k="Days" value="' + escapeAttr(rule.Days || 30) + '"></label>' +
+                    '<label class="mb-field mb-narrow mb-src-DateAdded mb-src-Replaced"><span class="mb-days-title"></span><input type="number" min="1" class="mb-input" data-k="Days" value="' + escapeAttr(rule.Days || 30) + '"></label>' +
                     '<span class="mb-note mb-src-DateAdded" data-t="daysNote"></span>' +
+                    '<span class="mb-note mb-src-Replaced" data-t="replacedNote"></span>' +
                     '<label class="mb-check mb-src-FileTag mb-src-MediaInfo" data-exact><input type="checkbox" data-k="ExactMatch"><span data-t="exact"></span></label>' +
                     '<label class="mb-check mb-src-MediaInfo" data-all><input type="checkbox" data-k="MatchAllChildren"><span data-t="matchAll"></span></label>' +
                     '<label class="mb-field"><span class="mb-tag-title"></span><input class="mb-input" data-k="JellyfinTag" value="' + escapeAttr(rule.JellyfinTag) + '"></label>' +
@@ -241,6 +244,7 @@
                     var label = node.querySelector('[data-k=Label]').value;
                     node.querySelector('.mb-tag-title').textContent = source === 'JellyfinTag' ? t('jellyfinTag') : t('jellyfinTagWritten');
                     node.querySelector('[data-k=JellyfinTag]').placeholder = t('sameAsLabel') + (label ? ' (' + label + ')' : '');
+                    node.querySelector('.mb-days-title').textContent = t(source === 'Replaced' ? 'replacedDays' : 'days');
                     var preview = node.querySelector('.mb-preview');
                     preview.textContent = label || '?';
                     preview.style.background = node.querySelector('[data-k=Color]').value;

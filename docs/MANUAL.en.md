@@ -103,7 +103,7 @@ Every badge has:
 | **Filter button** | Offer a filter button for the badge in the library views. |
 | **Label** | Text shown on the badge and on the filter button. |
 | **Colour** | Background colour. The preview next to the source shows how it looks. |
-| **Source** | *Folder*, *Audio file tag*, *Jellyfin tag*, *Technical information* or *Date added* (see below). |
+| **Source** | *Folder*, *Audio file tag*, *Jellyfin tag*, *Technical information*, *Date added* or *File replaced* (see below). |
 | **Applies to** | Item kinds that can get the badge: albums, movies, series, seasons, episodes, music videos, videos, photos, photo albums. |
 | **Jellyfin tag to write** | Tag stored on the items. Empty = the label. Useful if you want a short label (e.g. `LP`) but a descriptive tag (e.g. `Vinyl`), or the same tag on two badges. |
 
@@ -153,6 +153,20 @@ added in those days. Jellyfin's *date added* is used (the file date or the scan 
 
 Items stop being new as time passes, so the scheduled task **Apply media badges** runs **every day at
 04:00** by default to remove the badge from them.
+
+### Source: File replaced
+
+Titles you already had whose file was replaced by another one in the last **days** — for example an
+**Upgraded** badge on a film you downloaded again in better quality, uncut or with another language.
+The plugin does not judge which file is better: any replacement counts.
+
+- The former file has to be gone. If you keep both, the second copy is just a new item.
+- The new file can arrive up to 30 days after the former one was removed.
+- Renaming or moving a file, or editing its tags, is not a replacement.
+- Replaced files no longer count as new for *Date added* badges on the same kinds of item.
+- Albums, series and seasons get the badge when one of their tracks or episodes was replaced.
+- Only replacements made after the badge is saved are detected. The plugin remembers the files in
+  `Jellyfin.Plugin.MediaBadges.history.json`, in the plugin configuration folder.
 
 ### Source: Jellyfin tag
 
@@ -209,6 +223,7 @@ The web client reloads the badge list every minute.
 | Hi-Res | Albums | Jellyfin tag | tag `Hi-Res` set by hand |
 | Holidays | Photos, photo albums | Folder | `/media/photos/2024 Holidays` |
 | New | Movies | Date added | last 30 days |
+| Upgraded | Movies, episodes | File replaced | last 30 days |
 | 1080p | Movies | Technical information | Resolution = `1080p`, *Show badge* unticked (filter button only) |
 
 ## Merging libraries

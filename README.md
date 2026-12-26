@@ -27,6 +27,7 @@ in the library views. Keep one library and still tell CDs from vinyl rips, or 4K
   - **Audio file tag** (music albums) — e.g. `MEDIA=Vinyl` or `MEDIA=CD` as written by MusicBrainz
     Picard (Vorbis/FLAC, ID3v2 `TMED`/`TXXX`, MP4, APE).
   - **Date added** — items added in the last N days (e.g. a *New* badge for the last month).
+  - **File replaced** — titles you already had whose file was replaced by another one (e.g. an *Upgraded* badge).
   - **Jellyfin tag** — items that already have a tag you set by hand.
 - Text, colour and position of every badge are configurable. Each badge can be shown on covers,
   offered as a filter button, or both; covers, item page and filter buttons can also be turned off
