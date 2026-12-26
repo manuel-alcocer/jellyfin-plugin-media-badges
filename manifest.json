@@ -8,6 +8,14 @@
     "category": "General",
     "versions": [
       {
+        "version": "1.2.0.0",
+        "changelog": "## [1.2.0](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/compare/v1.1.0...v1.2.0) (2026-12-26)\n\n### Features\n\n* file replaced source for titles whose file took the place of a former one ([94647d4](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/commit/94647d44ac77e5a372b2a1043707d4e5ccf76d2f))",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/releases/download/v1.2.0/media-badges_1.2.0.0.zip",
+        "checksum": "29622322a177a9e339e49a6efd187456",
+        "timestamp": "2026-12-26T10:10:21Z"
+      },
+      {
         "version": "1.1.0.0",
         "changelog": "## [1.1.0](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/compare/v1.0.0...v1.1.0) (2026-12-07)\n\n### Features\n\n* date added source and per-badge show badge / filter button options ([04707fa](https://github.com/manuel-alcocer/jellyfin-plugin-media-badges/commit/04707fa1469c0cbcbabaab839c4581295e10e199))",
         "targetAbi": "12.0.0.0",
